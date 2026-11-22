@@ -1,0 +1,9 @@
+model,eval_split,num_examples,rouge1,rouge2,rougeL,bertscore_f1,claim_coverage,omission_rate,polarity_preservation,polarity_flip_count,negative_finding_recall,uncertainty_preservation_matched,uncertainty_preservation_overall,avg_fre_source,avg_fre_output,avg_sent_len_output,mean_latency_ms
+zero_shot_flan_t5,test,313,0.224,0.1577,0.2199,0.867,0.322,0.678,0.9828,8,0.3188,0.8571,0.2778,24.12,2.19,5.7,409.08
+zero_shot_flan_t5,researcher_audited_50,50,0.1508,0.0388,0.1214,0.8526,0.3092,0.6908,1.0,0,0.2993,0.6667,0.1538,19.32,-2.27,5.82,446.84
+baseline_ft_flan_t5,test,313,0.9045,0.8455,0.8934,0.9788,0.877,0.123,0.9606,50,0.8306,0.6907,0.6204,24.12,67.34,10.65,905.76
+baseline_ft_flan_t5,researcher_audited_50,50,0.6,0.2939,0.4582,0.9101,0.8956,0.1044,0.9596,9,0.8175,0.4783,0.4231,19.32,65.91,10.97,992.64
+ablation_findings_only_flan_t5,test,313,0.907,0.8523,0.8969,0.9799,0.8639,0.1361,0.9624,47,0.8188,0.6989,0.6019,24.12,66.78,10.65,990.68
+ablation_findings_only_flan_t5,researcher_audited_50,50,0.5978,0.2893,0.4569,0.9092,0.8434,0.1566,0.9429,12,0.7518,0.5,0.3846,19.32,65.06,11.18,1073.06
+proposed_claim_guided_flan_t5,test,313,0.9075,0.8562,0.8989,0.9807,0.8611,0.1389,0.9615,48,0.8153,0.6087,0.5185,24.12,66.83,10.59,986.95
+proposed_claim_guided_flan_t5,researcher_audited_50,50,0.5967,0.2886,0.4575,0.909,0.8434,0.1566,0.9476,11,0.7372,0.45,0.3462,19.32,65.04,11.19,1087.91

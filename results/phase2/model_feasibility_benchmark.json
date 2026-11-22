@@ -1,0 +1,75 @@
+{
+  "cuda_available": true,
+  "gpu_name": "NVIDIA GeForce GTX 1650",
+  "train_dataset_size": 2502,
+  "benchmarks": {
+    "flan_t5_small_full_fp32": {
+      "model_name": "google/flan-t5-small",
+      "use_lora": false,
+      "precision": "fp32",
+      "device": "cuda",
+      "batch_size": 4,
+      "max_source_len": 384,
+      "max_target_len": 192,
+      "total_params": 76961152,
+      "trainable_params": 76961152,
+      "trainable_pct": 100.0,
+      "steps_benchmarked": 10,
+      "avg_step_seconds": 1.0473,
+      "peak_vram_mb": 1813.29,
+      "nan_detected": false,
+      "losses": [
+        2.9387,
+        2.777,
+        2.963,
+        2.5385,
+        2.6839,
+        2.3592,
+        2.3482,
+        2.4993,
+        2.2117,
+        2.3193
+      ],
+      "estimated_3_epoch_minutes": 32.78,
+      "avg_inference_ms": 5899.52
+    },
+    "flan_t5_base_lora_fp32": {
+      "model_name": "google/flan-t5-base",
+      "use_lora": true,
+      "precision": "fp32",
+      "device": "cuda",
+      "batch_size": 2,
+      "max_source_len": 512,
+      "max_target_len": 256,
+      "total_params": 249347328,
+      "trainable_params": 1769472,
+      "trainable_pct": 0.71,
+      "steps_benchmarked": 10,
+      "avg_step_seconds": 1.2045,
+      "peak_vram_mb": 1162.02,
+      "nan_detected": false,
+      "losses": [
+        2.2804,
+        2.9542,
+        2.2209,
+        3.0585,
+        2.744,
+        2.766,
+        3.0128,
+        1.9626,
+        3.2212,
+        1.9768
+      ],
+      "estimated_3_epoch_minutes": 75.34,
+      "avg_inference_ms": 10790.51
+    }
+  },
+  "selected_primary_config": {
+    "model_name": "google/flan-t5-small",
+    "use_lora": false,
+    "batch_size": 4,
+    "max_source_len": 384,
+    "max_target_len": 192,
+    "rationale": "Selected google/flan-t5-small (full FP32) because base LoRA exceeded 4 GB/time budget (VRAM=1162.02 MiB, est_3ep=75.34 min, cuda=True)."
+  }
+}

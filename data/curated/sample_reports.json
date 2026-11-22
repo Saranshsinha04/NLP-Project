@@ -1,0 +1,66 @@
+[
+  {
+    "report_id": "340",
+    "patient_uid": "CXR340",
+    "stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: Heart size moderately enlarged, stable mediastinal contours. Lateral view curvilinear densities over the heart suggestive of coronary artery stents. Diaphragm eventration. No focal alveolar consolidation, no definite pleural effusion seen. No typical findings of pulmonary edema.\nIMPRESSION: Cardiomegaly, no acute pulmonary findings",
+    "clean_findings": "Heart size moderately enlarged, stable mediastinal contours. Lateral view curvilinear densities over the heart suggestive of coronary artery stents. Diaphragm eventration. No focal alveolar consolidation, no definite pleural effusion seen. No typical findings of pulmonary edema.",
+    "clean_impression": "Cardiomegaly, no acute pulmonary findings"
+  },
+  {
+    "report_id": "1952",
+    "patient_uid": "CXR1952",
+    "stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: The trachea is midline. The cardiomediastinal silhouette is normal. There are low lung volumes, causing bibasilar atelectasis and bronchovascular crowding. Pulmonary opacity seen in the right lung base, may indicate focal infiltrate. There is no pleural effusion or pneumothorax. The visualized bony structures reveal no acute abnormalities.\nIMPRESSION: 1. Right lower lobe opacity may represent focal infiltrate versus atelectasis. 2. Low lung volumes.",
+    "clean_findings": "The trachea is midline. The cardiomediastinal silhouette is normal. There are low lung volumes, causing bibasilar atelectasis and bronchovascular crowding. Pulmonary opacity seen in the right lung base, may indicate focal infiltrate. There is no pleural effusion or pneumothorax. The visualized bony structures reveal no acute abnormalities.",
+    "clean_impression": "1. Right lower lobe opacity may represent focal infiltrate versus atelectasis. 2. Low lung volumes."
+  },
+  {
+    "report_id": "2736",
+    "patient_uid": "CXR2736",
+    "stratum": "devices_chronic_degenerative",
+    "source_report": "FINDINGS: Status post posterior spinal fusion. Status post sternotomy. Stable position of the cardiac and leads. The cardiac silhouette and mediastinum size are normal. The lungs are clear.\nIMPRESSION: 1. Stable position of the cardiac and leads. 2. Normal cardiac size with clear lungs.",
+    "clean_findings": "Status post posterior spinal fusion. Status post sternotomy. Stable position of the cardiac and leads. The cardiac silhouette and mediastinum size are normal. The lungs are clear.",
+    "clean_impression": "1. Stable position of the cardiac and leads. 2. Normal cardiac size with clear lungs."
+  },
+  {
+    "report_id": "2430",
+    "patient_uid": "CXR2430",
+    "stratum": "devices_chronic_degenerative",
+    "source_report": "FINDINGS: The heart size and pulmonary vascularity appear within normal limits. The lungs are free of focal airspace disease. No pleural effusion or pneumothorax is seen. Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine. Calcified granuloma is present in the left upper lobe. component of a scan /, several nodules were identified. A nodule is seen in the right middle lobe which corresponds with one of the nodules present on the previous CT scan.\nIMPRESSION: 1. Right middle lobe lung nodule. Corresponds to one of those seen on the previous scan. The other nodules seen on the chest CT scan are not identified. This may be due to having resolved or simply not being visible on the chest x-. A chest CT scan would be needed to be to determine whether these have resolved or not visible on the chest x-.",
+    "clean_findings": "The heart size and pulmonary vascularity appear within normal limits. The lungs are free of focal airspace disease. No pleural effusion or pneumothorax is seen. Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine. Calcified granuloma is present in the left upper lobe. component of a scan /, several nodules were identified. A nodule is seen in the right middle lobe which corresponds with one of the nodules present on the previous CT scan.",
+    "clean_impression": "1. Right middle lobe lung nodule. Corresponds to one of those seen on the previous scan. The other nodules seen on the chest CT scan are not identified. This may be due to having resolved or simply not being visible on the chest x-. A chest CT scan would be needed to be to determine whether these have resolved or not visible on the chest x-."
+  },
+  {
+    "report_id": "3250",
+    "patient_uid": "CXR3250",
+    "stratum": "graded_severity",
+    "source_report": "FINDINGS: Lungs are relatively clear. Heart size normal. Unfolded aorta. Moderate hiatal hernia. T-spine osteophytes and DISH.\nIMPRESSION: Moderate hiatal hernia. No definite pneumonia.",
+    "clean_findings": "Lungs are relatively clear. Heart size normal. Unfolded aorta. Moderate hiatal hernia. T-spine osteophytes and DISH.",
+    "clean_impression": "Moderate hiatal hernia. No definite pneumonia."
+  },
+  {
+    "report_id": "2983",
+    "patient_uid": "CXR2983",
+    "stratum": "graded_severity",
+    "source_report": "FINDINGS: Cardiomediastinal silhouette is within normal limits. No focal consolidation. There is right lower lobe scarring. No pneumothorax or large pleural effusion. Granulomas present. No acute bony abnormalities.\nIMPRESSION: 1. No acute cardiopulmonary abnormalities. 2. No acute bony abnormalities.",
+    "clean_findings": "Cardiomediastinal silhouette is within normal limits. No focal consolidation. There is right lower lobe scarring. No pneumothorax or large pleural effusion. Granulomas present. No acute bony abnormalities.",
+    "clean_impression": "1. No acute cardiopulmonary abnormalities. 2. No acute bony abnormalities."
+  },
+  {
+    "report_id": "1733",
+    "patient_uid": "CXR1733",
+    "stratum": "definite_positive",
+    "source_report": "IMPRESSION: Pulmonary detail obscured secondary to body habitus and superimposed soft tissue. Again seen is a left basilar opacity compatible with some effusion and adjacent left basilar atelectasis. Overall, size of effusion appears slightly smaller. Right lung stable and grossly clear. No acute abnormalities since the previous chest radiograph.",
+    "clean_findings": "",
+    "clean_impression": "Pulmonary detail obscured secondary to body habitus and superimposed soft tissue. Again seen is a left basilar opacity compatible with some effusion and adjacent left basilar atelectasis. Overall, size of effusion appears slightly smaller. Right lung stable and grossly clear. No acute abnormalities since the previous chest radiograph."
+  },
+  {
+    "report_id": "1732",
+    "patient_uid": "CXR1732",
+    "stratum": "definite_positive",
+    "source_report": "FINDINGS: Cardiac and mediastinal silhouette are unremarkable. Lungs are clear. No focal consolidation, pneumothorax, or pleural effusion identified. and soft tissue are unremarkable.\nIMPRESSION: No acute cardiopulmonary abnormality.",
+    "clean_findings": "Cardiac and mediastinal silhouette are unremarkable. Lungs are clear. No focal consolidation, pneumothorax, or pleural effusion identified. and soft tissue are unremarkable.",
+    "clean_impression": "No acute cardiopulmonary abnormality."
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "nli_smoke": {
+    "model_name": "cross-encoder/nli-deberta-v3-small",
+    "device": "cuda",
+    "id2label": {
+      "0": "contradiction",
+      "1": "entailment",
+      "2": "neutral"
+    },
+    "label_map_keys": [
+      "contradiction",
+      "entailment",
+      "neutral"
+    ],
+    "samples": [
+      {
+        "case": "expected_entailment",
+        "premise": "There is no extra fluid around the lungs.",
+        "hypothesis": "There is no pleural effusion.",
+        "probs": {
+          "contradiction": 0.0001,
+          "entailment": 0.9691,
+          "neutral": 0.0308
+        },
+        "predicted_label": "entailment"
+      },
+      {
+        "case": "expected_contradiction",
+        "premise": "There is a small fluid collection around the left lung.",
+        "hypothesis": "There is no pleural effusion.",
+        "probs": {
+          "contradiction": 0.9989,
+          "entailment": 0.0003,
+          "neutral": 0.0008
+        },
+        "predicted_label": "contradiction"
+      },
+      {
+        "case": "expected_neutral",
+        "premise": "The heart size is normal.",
+        "hypothesis": "There is no collapsed lung.",
+        "probs": {
+          "contradiction": 0.0004,
+          "entailment": 0.1197,
+          "neutral": 0.8798
+        },
+        "predicted_label": "neutral"
+      }
+    ]
+  },
+  "radgraph_smoke": {
+    "radgraph_runtime_compatible": false,
+    "model_type": "radgraph",
+    "reward_level": "partial",
+    "identical_pair_score": null,
+    "error": "AttributeError: BertTokenizer has no attribute encode_plus",
+    "traceback_tail": "it__\n    self._reverse_engineer_special_tokens(\"a\", \"b\", model_name, tokenizer_kwargs)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\saransh sinha\\Documents\\NLP Project\\.venv\\Lib\\site-packages\\radgraph\\allennlp\\data\\tokenizers\\pretrained_transformer_tokenizer.py\", line 123, in _reverse_engineer_special_tokens\n    dummy_output = tokenizer_with_special_tokens.encode_plus(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\saransh sinha\\Documents\\NLP Project\\.venv\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 1344, in __getattr__\n    raise AttributeError(f\"{self.__class__.__name__} has no attribute {key}\")\nAttributeError: BertTokenizer has no attribute encode_plus. Did you mean: '_encode_plus'?\n"
+  }
+}

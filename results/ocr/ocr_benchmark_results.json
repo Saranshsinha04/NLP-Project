@@ -1,0 +1,244 @@
+{
+  "pipeline_engine": "Hybrid PyMuPDF + pdfplumber fallback + RapidOCR (PP-OCR ONNX) + optional Tesseract fallback",
+  "total_cases": 8,
+  "real_ct_sinus_cer": 0.0023,
+  "real_ct_sinus_wer": 0.0169,
+  "real_ct_sinus_clinical_recall": 1.0,
+  "low_quality_gate_triggered": true,
+  "cases": [
+    {
+      "case_id": "1_real_ct_sinus_scanned_pdf",
+      "format": "pdf",
+      "extraction_method": "ocr",
+      "ocr_engine": "rapidocr_ppocr",
+      "overall_quality": "medium",
+      "mean_ocr_confidence": 0.8674,
+      "total_pages": 1,
+      "sections_detected": [
+        "examination",
+        "clinical_history",
+        "indications",
+        "procedure",
+        "findings",
+        "impression"
+      ],
+      "cer": 0.0023,
+      "wer": 0.0169,
+      "clinical_recall": {
+        "matched_count": 9,
+        "total_required": 9,
+        "recall_rate": 1.0,
+        "matched": [
+          "ct_sinus_wo_contrast",
+          "clinical_history_sinusitis",
+          "maxillary_no_thickening_fluid",
+          "ostia_patent",
+          "ethmoid_unremarkable",
+          "frontal_unremarkable",
+          "sphenoid_unremarkable",
+          "midline_septum",
+          "no_obstructive_pathology"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 10811.71
+    },
+    {
+      "case_id": "2_digital_native_pdf",
+      "format": "pdf",
+      "extraction_method": "native",
+      "ocr_engine": "native_pymupdf",
+      "overall_quality": "high",
+      "mean_ocr_confidence": null,
+      "total_pages": 1,
+      "sections_detected": [
+        "examination",
+        "clinical_history",
+        "findings",
+        "impression"
+      ],
+      "cer": 0.0,
+      "wer": 0.0,
+      "clinical_recall": {
+        "matched_count": 4,
+        "total_required": 4,
+        "recall_rate": 1.0,
+        "matched": [
+          "date_2026_10_14",
+          "measurement_1_4_cm",
+          "uncertainty_cue",
+          "negative_effusion"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 7.18
+    },
+    {
+      "case_id": "3_scanned_image_pdf",
+      "format": "pdf",
+      "extraction_method": "ocr",
+      "ocr_engine": "rapidocr_ppocr",
+      "overall_quality": "high",
+      "mean_ocr_confidence": 0.87,
+      "total_pages": 1,
+      "sections_detected": [
+        "examination",
+        "clinical_history",
+        "findings",
+        "impression"
+      ],
+      "cer": 0.0043,
+      "wer": 0.0571,
+      "clinical_recall": {
+        "matched_count": 3,
+        "total_required": 4,
+        "recall_rate": 0.75,
+        "matched": [
+          "measurement_2_3_cm",
+          "uncertainty_suspicious",
+          "negative_pneumothorax"
+        ],
+        "missed": [
+          "date_2025_11_08"
+        ]
+      },
+      "processing_time_ms": 5312.79
+    },
+    {
+      "case_id": "4_multipage_scanned_pdf",
+      "format": "pdf",
+      "extraction_method": "ocr",
+      "ocr_engine": "rapidocr_ppocr",
+      "overall_quality": "high",
+      "mean_ocr_confidence": 0.8708,
+      "total_pages": 2,
+      "page_char_ranges": [
+        {
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 110
+        },
+        {
+          "page_number": 2,
+          "char_start": 112,
+          "char_end": 187
+        }
+      ],
+      "sections_detected": [
+        "examination",
+        "findings",
+        "impression"
+      ],
+      "cer": 0.0,
+      "wer": 0.0,
+      "clinical_recall": {
+        "matched_count": 3,
+        "total_required": 3,
+        "recall_rate": 1.0,
+        "matched": [
+          "measurement_0_8_cm",
+          "renal_cyst",
+          "negative_abnormality"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 10902.45
+    },
+    {
+      "case_id": "5_mixed_digital_and_scanned_hybrid_pdf",
+      "format": "pdf",
+      "extraction_method": "hybrid",
+      "page_methods": [
+        "native_pymupdf",
+        "ocr"
+      ],
+      "ocr_engine": "native_pymupdf, rapidocr_ppocr_adaptive_fallback",
+      "overall_quality": "high",
+      "mean_ocr_confidence": 0.8859,
+      "total_pages": 2,
+      "sections_detected": [
+        "examination",
+        "findings",
+        "impression"
+      ],
+      "cer": 0.0,
+      "wer": 0.0,
+      "clinical_recall": {
+        "matched_count": 3,
+        "total_required": 3,
+        "recall_rate": 1.0,
+        "matched": [
+          "date_2026_01_12",
+          "resolved_consolidation",
+          "no_effusion"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 6182.8
+    },
+    {
+      "case_id": "6_low_resolution_jpeg",
+      "format": "jpg",
+      "extraction_method": "ocr",
+      "ocr_engine": "rapidocr_ppocr",
+      "overall_quality": "medium",
+      "mean_ocr_confidence": 0.8905,
+      "warnings": [
+        "Page 1: Low source image resolution (750x375 px); upscaled before OCR."
+      ],
+      "cer": 0.0,
+      "wer": 0.0,
+      "clinical_recall": {
+        "matched_count": 2,
+        "total_required": 2,
+        "recall_rate": 1.0,
+        "matched": [
+          "hyperinflated",
+          "no_consolidation"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 1432.44
+    },
+    {
+      "case_id": "7_degraded_skewed_noisy_png",
+      "format": "png",
+      "extraction_method": "ocr",
+      "ocr_engine": "rapidocr_ppocr",
+      "overall_quality": "medium",
+      "mean_ocr_confidence": 0.8818,
+      "warnings": [
+        "Page 1: Applied automatic orientation correction (deskewed_-3.18deg)."
+      ],
+      "cer": 0.0,
+      "wer": 0.0,
+      "clinical_recall": {
+        "matched_count": 2,
+        "total_required": 2,
+        "recall_rate": 1.0,
+        "matched": [
+          "mild_cardiomegaly",
+          "no_effusion"
+        ],
+        "missed": []
+      },
+      "processing_time_ms": 1672.93
+    },
+    {
+      "case_id": "8_blank_unreadable_pdf_gate",
+      "format": "pdf",
+      "extraction_method": "ocr",
+      "overall_quality": "low",
+      "blocks_auto_summarization": true,
+      "requires_manual_review": true,
+      "blank_pages": [
+        1
+      ],
+      "warnings": [
+        "Page 1: Page appears blank or lacks visible text contrast.",
+        "Blank or unreadable text detected on page(s): [1]."
+      ],
+      "processing_time_ms": 225.13
+    }
+  ]
+}

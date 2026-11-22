@@ -1,0 +1,110 @@
+# ClaimPreserve Reproducible Experiment Configuration
+project:
+  name: ClaimPreserve
+  version: 0.1.0-phase1
+  seed: 42
+
+data:
+  primary_dataset: openi_iu_xray
+  openi_reports_url: https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz
+  hf_mirror_dataset: ykumards/open-i
+  mimic_cxr_supported_via_local_export: true
+  splits:
+    method: patient_uid
+    train: 0.80
+    val: 0.10
+    test: 0.10
+  deduplication:
+    exact_match: true
+    normalized_lowercase: true
+    near_duplicate_jaccard_threshold: 0.90
+  weak_supervision:
+    strategy: non_circular_terminology_and_clause_simplification
+    provenance_tag: weak_supervision_v1
+    preserve_original_impression_separate: true
+  manual_audit_eval_set:
+    target_size: 50
+    provenance_tag: researcher_audited_v1
+    require_stratified_findings: true
+
+hardware_profiles:
+  gpu_gtx1650_4gb:
+    device: cuda
+    precision: fp32 # Turing GTX 1650 lacks native BF16 tensor cores and T5 can overflow in FP16
+    base_model: google/flan-t5-small # Selected by Phase 2 feasibility benchmark (1813 MiB VRAM, ~2x faster than flan-t5-base LoRA)
+    alternative_benchmarked_model: google/flan-t5-base # Benchmarked with LoRA r=16 (1162 MiB VRAM, ~75 min/3 epochs)
+    use_lora: false
+    lora:
+      r: 16
+      lora_alpha: 32
+      lora_dropout: 0.05
+      target_modules: ["q", "v"]
+    training:
+      per_device_train_batch_size: 4
+      per_device_eval_batch_size: 8
+      gradient_accumulation_steps: 4
+      gradient_checkpointing: false
+      max_source_length: 512
+      max_target_length: 256
+      learning_rate: 2.0e-4
+      weight_decay: 0.01
+      warmup_ratio: 0.10
+      num_train_epochs: 4
+  cpu_fallback:
+    device: cpu
+    precision: fp32
+    base_model: google/flan-t5-small
+    use_lora: false
+    training:
+      per_device_train_batch_size: 4
+      per_device_eval_batch_size: 4
+      gradient_accumulation_steps: 4
+      gradient_checkpointing: false
+      max_source_length: 384
+      max_target_length: 192
+      learning_rate: 1.0e-4
+      weight_decay: 0.01
+      warmup_ratio: 0.10
+      num_train_epochs: 3
+
+experiments:
+  zero_shot_flan_t5:
+    description: "Zero-shot prompt baseline with FLAN-T5 (no fine-tuning)"
+    condition_on_claims: false
+    fine_tuned: false
+    apply_stage_c_repair_or_flag: false
+  baseline_ft_flan_t5:
+    description: "Conventional fine-tuned report simplification on raw report text"
+    condition_on_claims: false
+    fine_tuned: true
+    apply_stage_c_repair_or_flag: false
+  ablation_findings_only_flan_t5:
+    description: "Ablation: fine-tuned on structured findings list without polarity/certainty/severity tags"
+    condition_on_claims: partial_findings_only
+    fine_tuned: true
+    apply_stage_c_repair_or_flag: false
+  proposed_claim_guided_flan_t5:
+    description: "Proposed: fine-tuned on raw report + structured Stage A clinical claims"
+    condition_on_claims: true
+    fine_tuned: true
+    apply_stage_c_repair_or_flag: false
+  proposed_with_stage_c_verifier:
+    description: "Proposed full system: claim-guided FLAN-T5 + independent Stage C verification & flagging"
+    condition_on_claims: true
+    fine_tuned: true
+    apply_stage_c_repair_or_flag: true
+
+verification:
+  nli_model: cross-encoder/nli-deberta-v3-small
+  fallback_nli_model: MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c
+  entailment_threshold: 0.70
+  contradiction_threshold: 0.55
+  human_review_margin: 0.15
+  abstention_policy: flag_inconclusive_for_human_review
+  never_verify_on_similarity_alone: true
+
+evaluation:
+  text_metrics: ["rouge1", "rouge2", "rougeL", "bertscore"]
+  clinical_metrics: ["radgraph_f1_or_proxy", "claim_coverage", "polarity_preservation", "uncertainty_preservation"]
+  reliability_metrics: ["unsupported_claim_rate", "omission_rate", "contradiction_rate", "human_review_flag_rate"]
+  readability_metrics: ["flesch_reading_ease", "avg_sentence_length"]

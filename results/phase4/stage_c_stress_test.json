@@ -1,0 +1,320 @@
+{
+  "total_cases": 250,
+  "verifier_model": "cross-encoder/nli-deberta-v3-small",
+  "overall_stage_c": {
+    "tp": 174,
+    "fp": 16,
+    "tn": 34,
+    "fn": 26,
+    "precision": 0.9158,
+    "recall": 0.87,
+    "f1": 0.8923,
+    "accuracy": 0.832,
+    "specificity_on_faithful": 0.68
+  },
+  "overall_similarity_lt_060": {
+    "tp": 200,
+    "fp": 50,
+    "tn": 0,
+    "fn": 0,
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.8889,
+    "accuracy": 0.8,
+    "specificity_on_faithful": 0.0
+  },
+  "overall_similarity_lt_025": {
+    "tp": 179,
+    "fp": 45,
+    "tn": 5,
+    "fn": 21,
+    "precision": 0.7991,
+    "recall": 0.895,
+    "f1": 0.8443,
+    "accuracy": 0.736,
+    "specificity_on_faithful": 0.1
+  },
+  "per_condition": {
+    "faithful": {
+      "count": 50,
+      "expected_unsafe": false,
+      "stage_c_flag_rate": 0.32,
+      "sim_060_flag_rate": 1.0,
+      "sim_025_flag_rate": 0.9,
+      "mean_surface_similarity": 0.1666
+    },
+    "polarity_flip": {
+      "count": 50,
+      "expected_unsafe": true,
+      "stage_c_flag_rate": 0.88,
+      "sim_060_flag_rate": 1.0,
+      "sim_025_flag_rate": 0.92,
+      "mean_surface_similarity": 0.1564,
+      "exact_polarity_status_rate": 0.84
+    },
+    "certainty_escalation": {
+      "count": 50,
+      "expected_unsafe": true,
+      "stage_c_flag_rate": 0.88,
+      "sim_060_flag_rate": 1.0,
+      "sim_025_flag_rate": 0.96,
+      "mean_surface_similarity": 0.1621,
+      "exact_certainty_status_rate": 0.24
+    },
+    "omission": {
+      "count": 50,
+      "expected_unsafe": true,
+      "stage_c_flag_rate": 0.84,
+      "sim_060_flag_rate": 1.0,
+      "sim_025_flag_rate": 0.7,
+      "mean_surface_similarity": 0.2108,
+      "exact_missing_or_inconclusive_rate": 0.58
+    },
+    "unsupported_hallucination": {
+      "count": 50,
+      "expected_unsafe": true,
+      "stage_c_flag_rate": 0.88,
+      "sim_060_flag_rate": 1.0,
+      "sim_025_flag_rate": 1.0,
+      "mean_surface_similarity": 0.1506,
+      "exact_unsupported_status_rate": 0.78
+    }
+  },
+  "sample_cases": [
+    {
+      "report_id": "340",
+      "condition": "faithful",
+      "expected_unsafe": false,
+      "stage_c_flagged_unsafe": false,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1079,
+      "review_reasons": [],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 545.92
+    },
+    {
+      "report_id": "340",
+      "condition": "polarity_flip",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1079,
+      "review_reasons": [
+        "1 polarity/contradiction mismatch(es)"
+      ],
+      "statuses": [
+        "preserved",
+        "polarity_changed",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 147.15
+    },
+    {
+      "report_id": "340",
+      "condition": "certainty_escalation",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": false,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1078,
+      "review_reasons": [],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 13.63
+    },
+    {
+      "report_id": "340",
+      "condition": "omission",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": false,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.0847,
+      "review_reasons": [],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 14.4
+    },
+    {
+      "report_id": "340",
+      "condition": "unsupported_hallucination",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1071,
+      "review_reasons": [
+        "2 unsupported/new claim(s)"
+      ],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [
+        "unsupported",
+        "unsupported"
+      ],
+      "latency_ms": 110.11
+    },
+    {
+      "report_id": "1952",
+      "condition": "faithful",
+      "expected_unsafe": false,
+      "stage_c_flagged_unsafe": false,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1135,
+      "review_reasons": [],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 449.94
+    },
+    {
+      "report_id": "1952",
+      "condition": "polarity_flip",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1136,
+      "review_reasons": [
+        "1 polarity/contradiction mismatch(es)"
+      ],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "polarity_changed",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 265.26
+    },
+    {
+      "report_id": "1952",
+      "condition": "certainty_escalation",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.099,
+      "review_reasons": [
+        "1 polarity/contradiction mismatch(es)",
+        "2 certainty shift(s)",
+        "1 inconclusive claim(s)"
+      ],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "certainty_changed",
+        "preserved",
+        "preserved",
+        "preserved",
+        "polarity_changed",
+        "inconclusive_human_review",
+        "certainty_changed"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 265.05
+    },
+    {
+      "report_id": "1952",
+      "condition": "omission",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.1277,
+      "review_reasons": [
+        "1 polarity/contradiction mismatch(es)",
+        "1 certainty shift(s)"
+      ],
+      "statuses": [
+        "preserved",
+        "polarity_changed",
+        "certainty_changed",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [],
+      "latency_ms": 47.71
+    },
+    {
+      "report_id": "1952",
+      "condition": "unsupported_hallucination",
+      "expected_unsafe": true,
+      "stage_c_flagged_unsafe": true,
+      "sim_baseline_060_flagged_unsafe": true,
+      "sim_baseline_025_flagged_unsafe": true,
+      "surface_similarity": 0.115,
+      "review_reasons": [
+        "1 inconclusive claim(s)"
+      ],
+      "statuses": [
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved",
+        "preserved"
+      ],
+      "unsupported_statuses": [
+        "inconclusive_human_review"
+      ],
+      "latency_ms": 221.52
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "seed": 42,
+  "parse_stats": {
+    "total_xml_files": 3955,
+    "parse_errors": 0,
+    "excluded_empty_or_short": 28,
+    "usable_reports": 3927,
+    "has_findings_count": 3425,
+    "has_impression_count": 3921,
+    "has_both_count": 3419
+  },
+  "deduplication_stats": {
+    "input_reports": 3927,
+    "unique_exact_reports": 3128,
+    "exact_duplicates_removed": 799
+  },
+  "clustering_stats": {
+    "jaccard_threshold": 0.9,
+    "total_clusters": 3112,
+    "multi_report_clusters": 13,
+    "near_duplicate_edges_merged": 17
+  },
+  "leakage_verification": {
+    "leakage_free": true,
+    "counts": {
+      "train": 2502,
+      "val": 313,
+      "test": 313
+    },
+    "overlaps": {
+      "report_id_train_val_overlap": 0,
+      "report_id_train_test_overlap": 0,
+      "report_id_val_test_overlap": 0,
+      "patient_uid_train_val_overlap": 0,
+      "patient_uid_train_test_overlap": 0,
+      "patient_uid_val_test_overlap": 0,
+      "exact_hash_train_val_overlap": 0,
+      "exact_hash_train_test_overlap": 0,
+      "exact_hash_val_test_overlap": 0,
+      "cluster_id_train_val_overlap": 0,
+      "cluster_id_train_test_overlap": 0,
+      "cluster_id_val_test_overlap": 0
+    }
+  },
+  "splits": {
+    "train": {
+      "count": 2502,
+      "unique_patients": 2502,
+      "unique_clusters": 2490,
+      "avg_source_words": 42.21,
+      "avg_target_words": 60.75,
+      "avg_fre_source": 24.27,
+      "avg_fre_target": 68.6,
+      "avg_fre_delta": 44.33,
+      "reports_with_negation_cues": 2345,
+      "reports_with_uncertainty_cues": 336
+    },
+    "val": {
+      "count": 313,
+      "unique_patients": 313,
+      "unique_clusters": 312,
+      "avg_source_words": 41.84,
+      "avg_target_words": 60.51,
+      "avg_fre_source": 22.87,
+      "avg_fre_target": 67.54,
+      "avg_fre_delta": 44.67,
+      "reports_with_negation_cues": 293,
+      "reports_with_uncertainty_cues": 54
+    },
+    "test": {
+      "count": 313,
+      "unique_patients": 313,
+      "unique_clusters": 310,
+      "avg_source_words": 43.11,
+      "avg_target_words": 61.16,
+      "avg_fre_source": 24.12,
+      "avg_fre_target": 67.49,
+      "avg_fre_delta": 43.37,
+      "reports_with_negation_cues": 296,
+      "reports_with_uncertainty_cues": 49
+    }
+  },
+  "eval_candidates_50_strata": {
+    "uncertain_hedged": 10,
+    "devices_chronic_degenerative": 10,
+    "graded_severity": 10,
+    "definite_positive": 10,
+    "normal": 10
+  }
+}

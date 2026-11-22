@@ -1,0 +1,42 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js frontend
+node_modules/
+.next/
+out/
+dist/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Raw datasets & large model weights / checkpoints
+data/raw/*
+!data/raw/.gitkeep
+checkpoints/
+models/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.tgz
+*.tar.gz
+*.zip
+
+# Logs and temporary files
+logs/
+*.log
+.mplcache/
+results/phase4/.mplcache/
+.DS_Store
+Thumbs.db

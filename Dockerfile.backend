@@ -1,0 +1,33 @@
+# ClaimPreserve FastAPI + PyTorch Inference Backend Image
+FROM python:3.11-slim
+
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/cache/huggingface \
+    CLAIMPRESERVE_API_HOST=0.0.0.0 \
+    CLAIMPRESERVE_API_PORT=8000
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr \
+    libglib2.0-0 \
+    libgl1 && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /cache/huggingface /app/checkpoints /app/results /app/data/curated
+
+RUN pip install --no-cache-dir --index-url ${TORCH_INDEX_URL} torch>=2.5.0
+
+COPY requirements-docker.txt ./
+RUN pip install --no-cache-dir -r requirements-docker.txt
+
+COPY configs/ ./configs/
+COPY src/ ./src/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

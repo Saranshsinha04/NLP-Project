@@ -1,0 +1,569 @@
+{
+  "verifier_model": "cross-encoder/nli-deberta-v3-small",
+  "radgraph_upstream_available": false,
+  "radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+  "stage_c_stress_test_summary": {
+    "total_cases": 250,
+    "overall_stage_c": {
+      "tp": 174,
+      "fp": 16,
+      "tn": 34,
+      "fn": 26,
+      "precision": 0.9158,
+      "recall": 0.87,
+      "f1": 0.8923,
+      "accuracy": 0.832,
+      "specificity_on_faithful": 0.68
+    },
+    "overall_similarity_lt_060": {
+      "tp": 200,
+      "fp": 50,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.8,
+      "recall": 1.0,
+      "f1": 0.8889,
+      "accuracy": 0.8,
+      "specificity_on_faithful": 0.0
+    },
+    "overall_similarity_lt_025": {
+      "tp": 179,
+      "fp": 45,
+      "tn": 5,
+      "fn": 21,
+      "precision": 0.7991,
+      "recall": 0.895,
+      "f1": 0.8443,
+      "accuracy": 0.736,
+      "specificity_on_faithful": 0.1
+    },
+    "per_condition": {
+      "faithful": {
+        "count": 50,
+        "expected_unsafe": false,
+        "stage_c_flag_rate": 0.32,
+        "sim_060_flag_rate": 1.0,
+        "sim_025_flag_rate": 0.9,
+        "mean_surface_similarity": 0.1666
+      },
+      "polarity_flip": {
+        "count": 50,
+        "expected_unsafe": true,
+        "stage_c_flag_rate": 0.88,
+        "sim_060_flag_rate": 1.0,
+        "sim_025_flag_rate": 0.92,
+        "mean_surface_similarity": 0.1564,
+        "exact_polarity_status_rate": 0.84
+      },
+      "certainty_escalation": {
+        "count": 50,
+        "expected_unsafe": true,
+        "stage_c_flag_rate": 0.88,
+        "sim_060_flag_rate": 1.0,
+        "sim_025_flag_rate": 0.96,
+        "mean_surface_similarity": 0.1621,
+        "exact_certainty_status_rate": 0.24
+      },
+      "omission": {
+        "count": 50,
+        "expected_unsafe": true,
+        "stage_c_flag_rate": 0.84,
+        "sim_060_flag_rate": 1.0,
+        "sim_025_flag_rate": 0.7,
+        "mean_surface_similarity": 0.2108,
+        "exact_missing_or_inconclusive_rate": 0.58
+      },
+      "unsupported_hallucination": {
+        "count": 50,
+        "expected_unsafe": true,
+        "stage_c_flag_rate": 0.88,
+        "sim_060_flag_rate": 1.0,
+        "sim_025_flag_rate": 1.0,
+        "mean_surface_similarity": 0.1506,
+        "exact_unsupported_status_rate": 0.78
+      }
+    }
+  },
+  "results": {
+    "zero_shot_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "text_quality": {
+          "rouge1": 0.224,
+          "rouge2": 0.1577,
+          "rougeL": 0.2199,
+          "bertscore_f1": 0.867,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.4139,
+          "radgraph_schema_precision_vs_source": 0.658,
+          "radgraph_schema_recall_vs_source": 0.3497,
+          "radgraph_schema_f1_vs_ref": 0.2258,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.6835,
+          "strict_preserved_rate": 0.3178,
+          "polarity_preservation_rate": 0.5846,
+          "uncertainty_preservation_matched": 0.5224,
+          "uncertainty_preservation_overall": 0.3125
+        },
+        "reliability": {
+          "total_source_claims": 1504,
+          "total_generated_claims": 463,
+          "preserved_count": 478,
+          "missing_count": 476,
+          "polarity_changed_count": 427,
+          "certainty_changed_count": 10,
+          "inconclusive_count": 113,
+          "unsupported_count": 0,
+          "omission_rate": 0.3165,
+          "contradiction_rate": 0.2839,
+          "certainty_shift_rate": 0.0066,
+          "unsupported_claim_rate": 0.0,
+          "human_review_report_flag_rate": 0.8786,
+          "flagged_reports_count": 275,
+          "reports_with_detected_errors_count": 245,
+          "reports_with_detected_errors_rate": 0.7827,
+          "reports_inconclusive_only_count": 30,
+          "reports_inconclusive_only_rate": 0.0958,
+          "cleanly_verified_reports_count": 38,
+          "cleanly_verified_reports_rate": 0.1214
+        },
+        "readability": {
+          "avg_fre_source": 24.12,
+          "avg_fre_output": 2.19,
+          "avg_fre_gain": -21.92,
+          "avg_sent_len_source": 6.85,
+          "avg_sent_len_output": 5.7
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 409.08,
+          "gen_median_latency_ms": 374.46,
+          "stage_c_verify_mean_latency_ms": 141.49,
+          "total_pipeline_mean_latency_ms": 550.57
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "text_quality": {
+          "rouge1": 0.1508,
+          "rouge2": 0.0388,
+          "rougeL": 0.1214,
+          "bertscore_f1": 0.8526,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.4002,
+          "radgraph_schema_precision_vs_source": 0.62,
+          "radgraph_schema_recall_vs_source": 0.3342,
+          "radgraph_schema_f1_vs_ref": 0.1645,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.6914,
+          "strict_preserved_rate": 0.3008,
+          "polarity_preservation_rate": 0.6045,
+          "uncertainty_preservation_matched": 0.6471,
+          "uncertainty_preservation_overall": 0.3667
+        },
+        "reliability": {
+          "total_source_claims": 256,
+          "total_generated_claims": 72,
+          "preserved_count": 77,
+          "missing_count": 79,
+          "polarity_changed_count": 70,
+          "certainty_changed_count": 5,
+          "inconclusive_count": 25,
+          "unsupported_count": 0,
+          "omission_rate": 0.3086,
+          "contradiction_rate": 0.2734,
+          "certainty_shift_rate": 0.0195,
+          "unsupported_claim_rate": 0.0,
+          "human_review_report_flag_rate": 0.9,
+          "flagged_reports_count": 45,
+          "reports_with_detected_errors_count": 39,
+          "reports_with_detected_errors_rate": 0.78,
+          "reports_inconclusive_only_count": 6,
+          "reports_inconclusive_only_rate": 0.12,
+          "cleanly_verified_reports_count": 5,
+          "cleanly_verified_reports_rate": 0.1
+        },
+        "readability": {
+          "avg_fre_source": 19.32,
+          "avg_fre_output": -2.27,
+          "avg_fre_gain": -21.59,
+          "avg_sent_len_source": 6.81,
+          "avg_sent_len_output": 5.82
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 446.84,
+          "gen_median_latency_ms": 466.74,
+          "stage_c_verify_mean_latency_ms": 6.12,
+          "total_pipeline_mean_latency_ms": 452.96
+        }
+      }
+    },
+    "baseline_ft_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "text_quality": {
+          "rouge1": 0.9045,
+          "rouge2": 0.8455,
+          "rougeL": 0.8934,
+          "bertscore_f1": 0.9788,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.5618,
+          "radgraph_schema_precision_vs_source": 0.5964,
+          "radgraph_schema_recall_vs_source": 0.5426,
+          "radgraph_schema_f1_vs_ref": 0.8759,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.9987,
+          "strict_preserved_rate": 0.8338,
+          "polarity_preservation_rate": 0.9194,
+          "uncertainty_preservation_matched": 0.7455,
+          "uncertainty_preservation_overall": 0.7321
+        },
+        "reliability": {
+          "total_source_claims": 1504,
+          "total_generated_claims": 1351,
+          "preserved_count": 1254,
+          "missing_count": 2,
+          "polarity_changed_count": 121,
+          "certainty_changed_count": 11,
+          "inconclusive_count": 121,
+          "unsupported_count": 22,
+          "omission_rate": 0.0013,
+          "contradiction_rate": 0.0805,
+          "certainty_shift_rate": 0.0073,
+          "unsupported_claim_rate": 0.0163,
+          "human_review_report_flag_rate": 0.4665,
+          "flagged_reports_count": 146,
+          "reports_with_detected_errors_count": 92,
+          "reports_with_detected_errors_rate": 0.2939,
+          "reports_inconclusive_only_count": 54,
+          "reports_inconclusive_only_rate": 0.1725,
+          "cleanly_verified_reports_count": 167,
+          "cleanly_verified_reports_rate": 0.5335
+        },
+        "readability": {
+          "avg_fre_source": 24.12,
+          "avg_fre_output": 67.34,
+          "avg_fre_gain": 43.22,
+          "avg_sent_len_source": 6.85,
+          "avg_sent_len_output": 10.65
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 905.76,
+          "gen_median_latency_ms": 867.55,
+          "stage_c_verify_mean_latency_ms": 163.5,
+          "total_pipeline_mean_latency_ms": 1069.26
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "text_quality": {
+          "rouge1": 0.6,
+          "rouge2": 0.2939,
+          "rougeL": 0.4582,
+          "bertscore_f1": 0.9101,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.5115,
+          "radgraph_schema_precision_vs_source": 0.5308,
+          "radgraph_schema_recall_vs_source": 0.5019,
+          "radgraph_schema_f1_vs_ref": 0.6316,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.9961,
+          "strict_preserved_rate": 0.7539,
+          "polarity_preservation_rate": 0.8941,
+          "uncertainty_preservation_matched": 0.7586,
+          "uncertainty_preservation_overall": 0.7333
+        },
+        "reliability": {
+          "total_source_claims": 256,
+          "total_generated_claims": 233,
+          "preserved_count": 193,
+          "missing_count": 1,
+          "polarity_changed_count": 27,
+          "certainty_changed_count": 5,
+          "inconclusive_count": 31,
+          "unsupported_count": 2,
+          "omission_rate": 0.0039,
+          "contradiction_rate": 0.1055,
+          "certainty_shift_rate": 0.0195,
+          "unsupported_claim_rate": 0.0086,
+          "human_review_report_flag_rate": 0.6,
+          "flagged_reports_count": 30,
+          "reports_with_detected_errors_count": 20,
+          "reports_with_detected_errors_rate": 0.4,
+          "reports_inconclusive_only_count": 10,
+          "reports_inconclusive_only_rate": 0.2,
+          "cleanly_verified_reports_count": 20,
+          "cleanly_verified_reports_rate": 0.4
+        },
+        "readability": {
+          "avg_fre_source": 19.32,
+          "avg_fre_output": 65.91,
+          "avg_fre_gain": 46.59,
+          "avg_sent_len_source": 6.81,
+          "avg_sent_len_output": 10.97
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 992.64,
+          "gen_median_latency_ms": 1104.24,
+          "stage_c_verify_mean_latency_ms": 12.43,
+          "total_pipeline_mean_latency_ms": 1005.07
+        }
+      }
+    },
+    "ablation_findings_only_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "text_quality": {
+          "rouge1": 0.907,
+          "rouge2": 0.8523,
+          "rougeL": 0.8969,
+          "bertscore_f1": 0.9799,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.5506,
+          "radgraph_schema_precision_vs_source": 0.5939,
+          "radgraph_schema_recall_vs_source": 0.5254,
+          "radgraph_schema_f1_vs_ref": 0.8641,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.998,
+          "strict_preserved_rate": 0.8185,
+          "polarity_preservation_rate": 0.9174,
+          "uncertainty_preservation_matched": 0.7273,
+          "uncertainty_preservation_overall": 0.7143
+        },
+        "reliability": {
+          "total_source_claims": 1504,
+          "total_generated_claims": 1303,
+          "preserved_count": 1231,
+          "missing_count": 3,
+          "polarity_changed_count": 124,
+          "certainty_changed_count": 20,
+          "inconclusive_count": 127,
+          "unsupported_count": 12,
+          "omission_rate": 0.002,
+          "contradiction_rate": 0.0824,
+          "certainty_shift_rate": 0.0133,
+          "unsupported_claim_rate": 0.0092,
+          "human_review_report_flag_rate": 0.4824,
+          "flagged_reports_count": 151,
+          "reports_with_detected_errors_count": 106,
+          "reports_with_detected_errors_rate": 0.3387,
+          "reports_inconclusive_only_count": 45,
+          "reports_inconclusive_only_rate": 0.1438,
+          "cleanly_verified_reports_count": 162,
+          "cleanly_verified_reports_rate": 0.5176
+        },
+        "readability": {
+          "avg_fre_source": 24.12,
+          "avg_fre_output": 66.78,
+          "avg_fre_gain": 42.66,
+          "avg_sent_len_source": 6.85,
+          "avg_sent_len_output": 10.65
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 990.68,
+          "gen_median_latency_ms": 949.56,
+          "stage_c_verify_mean_latency_ms": 75.23,
+          "total_pipeline_mean_latency_ms": 1065.91
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "text_quality": {
+          "rouge1": 0.5978,
+          "rouge2": 0.2893,
+          "rougeL": 0.4569,
+          "bertscore_f1": 0.9092,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.4939,
+          "radgraph_schema_precision_vs_source": 0.5289,
+          "radgraph_schema_recall_vs_source": 0.4705,
+          "radgraph_schema_f1_vs_ref": 0.5943,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.9961,
+          "strict_preserved_rate": 0.7539,
+          "polarity_preservation_rate": 0.8863,
+          "uncertainty_preservation_matched": 0.7241,
+          "uncertainty_preservation_overall": 0.7
+        },
+        "reliability": {
+          "total_source_claims": 256,
+          "total_generated_claims": 219,
+          "preserved_count": 193,
+          "missing_count": 1,
+          "polarity_changed_count": 29,
+          "certainty_changed_count": 7,
+          "inconclusive_count": 26,
+          "unsupported_count": 0,
+          "omission_rate": 0.0039,
+          "contradiction_rate": 0.1133,
+          "certainty_shift_rate": 0.0273,
+          "unsupported_claim_rate": 0.0,
+          "human_review_report_flag_rate": 0.58,
+          "flagged_reports_count": 29,
+          "reports_with_detected_errors_count": 23,
+          "reports_with_detected_errors_rate": 0.46,
+          "reports_inconclusive_only_count": 6,
+          "reports_inconclusive_only_rate": 0.12,
+          "cleanly_verified_reports_count": 21,
+          "cleanly_verified_reports_rate": 0.42
+        },
+        "readability": {
+          "avg_fre_source": 19.32,
+          "avg_fre_output": 65.06,
+          "avg_fre_gain": 45.74,
+          "avg_sent_len_source": 6.81,
+          "avg_sent_len_output": 11.18
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 1073.06,
+          "gen_median_latency_ms": 1090.81,
+          "stage_c_verify_mean_latency_ms": 12.17,
+          "total_pipeline_mean_latency_ms": 1085.22
+        }
+      }
+    },
+    "proposed_claim_guided_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "text_quality": {
+          "rouge1": 0.9075,
+          "rouge2": 0.8562,
+          "rougeL": 0.8989,
+          "bertscore_f1": 0.9807,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.5629,
+          "radgraph_schema_precision_vs_source": 0.6083,
+          "radgraph_schema_recall_vs_source": 0.5359,
+          "radgraph_schema_f1_vs_ref": 0.8759,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.9987,
+          "strict_preserved_rate": 0.8152,
+          "polarity_preservation_rate": 0.9214,
+          "uncertainty_preservation_matched": 0.6545,
+          "uncertainty_preservation_overall": 0.6429
+        },
+        "reliability": {
+          "total_source_claims": 1504,
+          "total_generated_claims": 1300,
+          "preserved_count": 1226,
+          "missing_count": 2,
+          "polarity_changed_count": 118,
+          "certainty_changed_count": 24,
+          "inconclusive_count": 135,
+          "unsupported_count": 26,
+          "omission_rate": 0.0013,
+          "contradiction_rate": 0.0785,
+          "certainty_shift_rate": 0.016,
+          "unsupported_claim_rate": 0.02,
+          "human_review_report_flag_rate": 0.5048,
+          "flagged_reports_count": 158,
+          "reports_with_detected_errors_count": 110,
+          "reports_with_detected_errors_rate": 0.3514,
+          "reports_inconclusive_only_count": 48,
+          "reports_inconclusive_only_rate": 0.1534,
+          "cleanly_verified_reports_count": 155,
+          "cleanly_verified_reports_rate": 0.4952
+        },
+        "readability": {
+          "avg_fre_source": 24.12,
+          "avg_fre_output": 66.83,
+          "avg_fre_gain": 42.71,
+          "avg_sent_len_source": 6.85,
+          "avg_sent_len_output": 10.59
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 986.95,
+          "gen_median_latency_ms": 939.49,
+          "stage_c_verify_mean_latency_ms": 66.14,
+          "total_pipeline_mean_latency_ms": 1053.09
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "text_quality": {
+          "rouge1": 0.5967,
+          "rouge2": 0.2886,
+          "rougeL": 0.4575,
+          "bertscore_f1": 0.909,
+          "bertscore_model": "roberta-large"
+        },
+        "clinical_preservation": {
+          "radgraph_schema_f1_vs_source": 0.5198,
+          "radgraph_schema_precision_vs_source": 0.5582,
+          "radgraph_schema_recall_vs_source": 0.4949,
+          "radgraph_schema_f1_vs_ref": 0.6189,
+          "f1_radgraph_upstream": null,
+          "f1_radgraph_upstream_available": false,
+          "f1_radgraph_upstream_error": "AttributeError: BertTokenizer has no attribute encode_plus",
+          "claim_coverage": 0.9961,
+          "strict_preserved_rate": 0.7305,
+          "polarity_preservation_rate": 0.8941,
+          "uncertainty_preservation_matched": 0.5862,
+          "uncertainty_preservation_overall": 0.5667
+        },
+        "reliability": {
+          "total_source_claims": 256,
+          "total_generated_claims": 217,
+          "preserved_count": 187,
+          "missing_count": 1,
+          "polarity_changed_count": 27,
+          "certainty_changed_count": 7,
+          "inconclusive_count": 34,
+          "unsupported_count": 2,
+          "omission_rate": 0.0039,
+          "contradiction_rate": 0.1055,
+          "certainty_shift_rate": 0.0273,
+          "unsupported_claim_rate": 0.0092,
+          "human_review_report_flag_rate": 0.66,
+          "flagged_reports_count": 33,
+          "reports_with_detected_errors_count": 24,
+          "reports_with_detected_errors_rate": 0.48,
+          "reports_inconclusive_only_count": 9,
+          "reports_inconclusive_only_rate": 0.18,
+          "cleanly_verified_reports_count": 17,
+          "cleanly_verified_reports_rate": 0.34
+        },
+        "readability": {
+          "avg_fre_source": 19.32,
+          "avg_fre_output": 65.04,
+          "avg_fre_gain": 45.72,
+          "avg_sent_len_source": 6.81,
+          "avg_sent_len_output": 11.19
+        },
+        "efficiency": {
+          "gen_mean_latency_ms": 1087.91,
+          "gen_median_latency_ms": 1074.54,
+          "stage_c_verify_mean_latency_ms": 11.12,
+          "total_pipeline_mean_latency_ms": 1099.03
+        }
+      }
+    }
+  }
+}

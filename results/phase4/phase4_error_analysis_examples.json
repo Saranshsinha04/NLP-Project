@@ -1,0 +1,1498 @@
+[
+  {
+    "category": "polarity_flip_caught_by_stage_c",
+    "model": "baseline_ft_flan_t5",
+    "report_id": "1702",
+    "eval_stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: No acute osseous abnormality. Soft tissues are within normal limits. Borderline enlargement of the heart. Normal hilar vasculature. No focal area of consolidation, pleural effusion, or pneumothorax.\nIMPRESSION: 1. No acute radiographic cardiopulmonary process.",
+    "reference_text": "Your visible chest bones and soft tissues look normal, and the blood vessels near the lung roots are normal. Your heart size shows borderline enlargement. There is no localized lung consolidation, fluid around the lungs, or collapsed lung, and no sudden heart or lung problem.",
+    "predicted_text": "There is no sudden bone injury or abnormality. Soft tissues are normal. Borderline enlargement of the heart. Normal hilar vasculature. There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse. No acute radiographic cardiopulmonary process.",
+    "needs_human_review": true,
+    "review_reasons": [
+      "3 polarity/contradiction mismatch(es)",
+      "1 inconclusive claim(s)"
+    ],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "acute osseous abnormality",
+          "canonical_finding": "acute osseous abnormality",
+          "anatomical_location": "chest bones / ribs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No acute osseous abnormality.",
+          "char_start": 10,
+          "char_end": 39,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_001",
+          "finding": "sudden bone injury or abnormality",
+          "canonical_finding": "acute osseous abnormality",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is no sudden bone injury or abnormality.",
+          "char_start": 0,
+          "char_end": 46,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is no sudden bone injury or abnormality.",
+        "simplified_char_start": 0,
+        "simplified_char_end": 46,
+        "nli_scores": {
+          "entailment": 0.0005,
+          "neutral": 0.9993,
+          "contradiction": 0.0001
+        },
+        "surface_similarity": 0.3667,
+        "explanation": "Ontology match found for 'acute osseous abnormality' (surface_similarity=0.37), but independent NLI entailment was inconclusive (0.00 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "enlargement of the heart",
+          "canonical_finding": "cardiomegaly",
+          "anatomical_location": "heart / pericardium",
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline enlargement of the heart.",
+          "char_start": 79,
+          "char_end": 115,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "enlargement of the heart",
+          "canonical_finding": "cardiomegaly",
+          "anatomical_location": "heart / pericardium",
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline enlargement of the heart.",
+          "char_start": 72,
+          "char_end": 108,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Borderline enlargement of the heart.",
+        "simplified_char_start": 72,
+        "simplified_char_end": 108,
+        "nli_scores": {
+          "entailment": 0.6198,
+          "neutral": 0.3787,
+          "contradiction": 0.0014
+        },
+        "surface_similarity": 1.0,
+        "explanation": "Claim 'cardiomegaly' aligned in polarity/certainty and entailed by output (entailment=0.62).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "consolidation",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No focal area of consolidation, pleural effusion, or pneumothorax.",
+          "char_start": 142,
+          "char_end": 208,
+          "source_section": "FINDINGS"
+        },
+        "status": "polarity_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "fluid or infection filling part of the lung",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": "minimal",
+          "supporting_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+          "char_start": 135,
+          "char_end": 289,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+        "simplified_char_start": 135,
+        "simplified_char_end": 289,
+        "nli_scores": {
+          "entailment": 0.9954,
+          "neutral": 0.004,
+          "contradiction": 0.0006
+        },
+        "surface_similarity": 0.2486,
+        "explanation": "Polarity mismatch or NLI contradiction detected for 'focal consolidation' (source polarity=negative, output polarity=positive, contradiction=0.00).",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_004",
+          "finding": "pleural effusion",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No focal area of consolidation, pleural effusion, or pneumothorax.",
+          "char_start": 142,
+          "char_end": 208,
+          "source_section": "FINDINGS"
+        },
+        "status": "polarity_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_004",
+          "finding": "extra fluid around the lungs",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+          "char_start": 135,
+          "char_end": 289,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+        "simplified_char_start": 135,
+        "simplified_char_end": 289,
+        "nli_scores": {
+          "entailment": 0.0006,
+          "neutral": 0.0008,
+          "contradiction": 0.9987
+        },
+        "surface_similarity": 0.2486,
+        "explanation": "Polarity mismatch or NLI contradiction detected for 'pleural effusion' (source polarity=negative, output polarity=positive, contradiction=1.00).",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_005",
+          "finding": "pneumothorax",
+          "canonical_finding": "pneumothorax",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No focal area of consolidation, pleural effusion, or pneumothorax.",
+          "char_start": 142,
+          "char_end": 208,
+          "source_section": "FINDINGS"
+        },
+        "status": "polarity_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_005",
+          "finding": "air trapped outside the lung",
+          "canonical_finding": "pneumothorax",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+          "char_start": 135,
+          "char_end": 289,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse.",
+        "simplified_char_start": 135,
+        "simplified_char_end": 289,
+        "nli_scores": {
+          "entailment": 0.0016,
+          "neutral": 0.0016,
+          "contradiction": 0.9968
+        },
+        "surface_similarity": 0.2486,
+        "explanation": "Polarity mismatch or NLI contradiction detected for 'pneumothorax' (source polarity=negative, output polarity=positive, contradiction=1.00).",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_006",
+          "finding": "acute radiographic cardiopulmonary process",
+          "canonical_finding": "acute cardiopulmonary abnormality",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No acute radiographic cardiopulmonary process.",
+          "char_start": 224,
+          "char_end": 270,
+          "source_section": "IMPRESSION"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "acute radiographic cardiopulmonary process",
+          "canonical_finding": "acute cardiopulmonary abnormality",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No acute radiographic cardiopulmonary process.",
+          "char_start": 290,
+          "char_end": 336,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "No acute radiographic cardiopulmonary process.",
+        "simplified_char_start": 290,
+        "simplified_char_end": 336,
+        "nli_scores": {
+          "entailment": 0.9959,
+          "neutral": 0.0038,
+          "contradiction": 0.0003
+        },
+        "surface_similarity": 1.0,
+        "explanation": "Claim 'acute cardiopulmonary abnormality' aligned in polarity/certainty and entailed by output (entailment=1.00).",
+        "flagged_for_human_review": false
+      }
+    ],
+    "unsupported_claims": []
+  },
+  {
+    "category": "unsupported_or_anatomical_distortion_caught",
+    "model": "baseline_ft_flan_t5",
+    "report_id": "2430",
+    "eval_stratum": "devices_chronic_degenerative",
+    "source_report": "FINDINGS: The heart size and pulmonary vascularity appear within normal limits. The lungs are free of focal airspace disease. No pleural effusion or pneumothorax is seen. Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine. Calcified granuloma is present in the left upper lobe. component of a scan /, several nodules were identified. A nodule is seen in the right middle lobe which corresponds with one of the nodules present on the previous CT scan.\nIMPRESSION: 1. Right middle lobe lung nodule. Corresponds to one of those seen on the previous scan. The other nodules seen on the chest CT scan are not identified. This may be due to having resolved or simply not being visible on the chest x-. A chest CT scan would be needed to be to determine whether these have resolved or not visible on the chest x-.",
+    "reference_text": "Your heart size and lung blood vessels look normal, and the lungs show no localized infection, fluid around the lungs, or collapsed lung. The upper and middle spine shows reduced bone density, vertebral shape changes, wear-and-tear changes, and a sideways curve (scoliosis), and there is a small healed calcified spot in the upper left lung. A small round spot (nodule) in the middle right lung matches one seen on your prior CT scan. Other nodules from that prior CT are not visible here either because they resolved or cannot be seen on a standard X-ray, so a follow-up chest CT would be needed to check them.",
+    "predicted_text": "The heart size and lung blood vessel markings appear normal. The lungs are free of focal fluid or infection in the lung air spaces. There is no extra fluid around the lungs and no collapsed lung is seen. Osteopenia and deformities, wear-and-tear changes and scoliosis are present in the upper part of the upper lung. A small healed calcified spot (granuloma) is present in both sides upper lobe. component of a scan /, several nodules were identified. A nodule is seen in the middle of the right lung which corresponds with one of the noduels present on the previous CT scan. Middle middle part of both lungs a small healed small round spot (small round spot). Corresponds to one of those seen on the prior scan. Both sides small round spots (large round spots)",
+    "needs_human_review": true,
+    "review_reasons": [
+      "1 polarity/contradiction mismatch(es)",
+      "4 inconclusive claim(s)"
+    ],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "focal airspace disease",
+          "canonical_finding": "airspace opacity / disease",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "The lungs are free of focal airspace disease.",
+          "char_start": 80,
+          "char_end": 125,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": null,
+        "matched_simplified_sentence": "The lungs are free of focal fluid or infection in the lung air spaces.",
+        "simplified_char_start": 61,
+        "simplified_char_end": 131,
+        "nli_scores": {
+          "entailment": 0.995,
+          "neutral": 0.0047,
+          "contradiction": 0.0002
+        },
+        "surface_similarity": 0.5304,
+        "explanation": "Verified via independent paraphrase entailment (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "pleural effusion",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No pleural effusion or pneumothorax is seen.",
+          "char_start": 126,
+          "char_end": 170,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_001",
+          "finding": "extra fluid around the lungs",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is no extra fluid around the lungs and no collapsed lung is seen.",
+          "char_start": 132,
+          "char_end": 203,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is no extra fluid around the lungs and no collapsed lung is seen.",
+        "simplified_char_start": 132,
+        "simplified_char_end": 203,
+        "nli_scores": {
+          "entailment": 0.9905,
+          "neutral": 0.0088,
+          "contradiction": 0.0007
+        },
+        "surface_similarity": 0.3024,
+        "explanation": "Claim 'pleural effusion' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "pneumothorax",
+          "canonical_finding": "pneumothorax",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No pleural effusion or pneumothorax is seen.",
+          "char_start": 126,
+          "char_end": 170,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "collapsed lung",
+          "canonical_finding": "pneumothorax",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is no extra fluid around the lungs and no collapsed lung is seen.",
+          "char_start": 132,
+          "char_end": 203,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is no extra fluid around the lungs and no collapsed lung is seen.",
+        "simplified_char_start": 132,
+        "simplified_char_end": 203,
+        "nli_scores": {
+          "entailment": 0.9915,
+          "neutral": 0.008,
+          "contradiction": 0.0006
+        },
+        "surface_similarity": 0.3024,
+        "explanation": "Claim 'pneumothorax' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_004",
+          "finding": "degenerative changes",
+          "canonical_finding": "degenerative spine changes",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine.",
+          "char_start": 171,
+          "char_end": 268,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "wear-and-tear changes",
+          "canonical_finding": "degenerative spine changes",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Osteopenia and deformities, wear-and-tear changes and scoliosis are present in the upper part of the upper lung.",
+          "char_start": 204,
+          "char_end": 316,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Osteopenia and deformities, wear-and-tear changes and scoliosis are present in the upper part of the upper lung.",
+        "simplified_char_start": 204,
+        "simplified_char_end": 316,
+        "nli_scores": {
+          "entailment": 0.9867,
+          "neutral": 0.0125,
+          "contradiction": 0.0008
+        },
+        "surface_similarity": 0.628,
+        "explanation": "Claim 'degenerative spine changes' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_005",
+          "finding": "scoliosis",
+          "canonical_finding": "scoliosis",
+          "anatomical_location": "thoracic spine",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine.",
+          "char_start": 171,
+          "char_end": 268,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_004",
+          "finding": "scoliosis",
+          "canonical_finding": "scoliosis",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Osteopenia and deformities, wear-and-tear changes and scoliosis are present in the upper part of the upper lung.",
+          "char_start": 204,
+          "char_end": 316,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Osteopenia and deformities, wear-and-tear changes and scoliosis are present in the upper part of the upper lung.",
+        "simplified_char_start": 204,
+        "simplified_char_end": 316,
+        "nli_scores": {
+          "entailment": 0.176,
+          "neutral": 0.8227,
+          "contradiction": 0.0013
+        },
+        "surface_similarity": 0.628,
+        "explanation": "Ontology match found for 'scoliosis' (surface_similarity=0.63), but independent NLI entailment was inconclusive (0.18 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_006",
+          "finding": "Calcified granuloma",
+          "canonical_finding": "calcified granuloma",
+          "anatomical_location": "left upper lobe",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Calcified granuloma is present in the left upper lobe.",
+          "char_start": 269,
+          "char_end": 323,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_005",
+          "finding": "small healed calcified spot",
+          "canonical_finding": "calcified granuloma",
+          "anatomical_location": "bilateral",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": "small",
+          "supporting_sentence": "A small healed calcified spot (granuloma) is present in both sides upper lobe.",
+          "char_start": 317,
+          "char_end": 395,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "A small healed calcified spot (granuloma) is present in both sides upper lobe.",
+        "simplified_char_start": 317,
+        "simplified_char_end": 395,
+        "nli_scores": {
+          "entailment": 0.0036,
+          "neutral": 0.995,
+          "contradiction": 0.0014
+        },
+        "surface_similarity": 0.6045,
+        "explanation": "Ontology match found for 'calcified granuloma' (surface_similarity=0.60), but independent NLI entailment was inconclusive (0.00 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_007",
+          "finding": "nodules",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "component of a scan /, several nodules were identified.",
+          "char_start": 324,
+          "char_end": 379,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "nodules",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "component of a scan /, several nodules were identified.",
+          "char_start": 396,
+          "char_end": 451,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "component of a scan /, several nodules were identified.",
+        "simplified_char_start": 396,
+        "simplified_char_end": 451,
+        "nli_scores": {
+          "entailment": 0.3262,
+          "neutral": 0.6714,
+          "contradiction": 0.0023
+        },
+        "surface_similarity": 1.0,
+        "explanation": "Ontology match found for 'pulmonary nodule' (surface_similarity=1.00), but independent NLI entailment was inconclusive (0.33 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_008",
+          "finding": "nodule",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": "right middle lobe",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "A nodule is seen in the right middle lobe which corresponds with one of the nodules present on the previous CT scan.",
+          "char_start": 380,
+          "char_end": 496,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "nodules",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "component of a scan /, several nodules were identified.",
+          "char_start": 396,
+          "char_end": 451,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "component of a scan /, several nodules were identified.",
+        "simplified_char_start": 396,
+        "simplified_char_end": 451,
+        "nli_scores": {
+          "entailment": 0.0001,
+          "neutral": 0.9996,
+          "contradiction": 0.0002
+        },
+        "surface_similarity": 0.2412,
+        "explanation": "Ontology match found for 'pulmonary nodule' (surface_similarity=0.24), but independent NLI entailment was inconclusive (0.00 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_009",
+          "finding": "nodules",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "The other nodules seen on the chest CT scan are not identified.",
+          "char_start": 598,
+          "char_end": 661,
+          "source_section": "IMPRESSION"
+        },
+        "status": "polarity_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "nodules",
+          "canonical_finding": "pulmonary nodule",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "component of a scan /, several nodules were identified.",
+          "char_start": 396,
+          "char_end": 451,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "component of a scan /, several nodules were identified.",
+        "simplified_char_start": 396,
+        "simplified_char_end": 451,
+        "nli_scores": {
+          "entailment": 0.0003,
+          "neutral": 0.0009,
+          "contradiction": 0.9988
+        },
+        "surface_similarity": 0.3395,
+        "explanation": "Polarity mismatch or NLI contradiction detected for 'pulmonary nodule' (source polarity=negative, output polarity=positive, contradiction=1.00).",
+        "flagged_for_human_review": true
+      }
+    ],
+    "unsupported_claims": []
+  },
+  {
+    "category": "inconclusive_flagged_for_human_review",
+    "model": "proposed_claim_guided_flan_t5",
+    "report_id": "340",
+    "eval_stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: Heart size moderately enlarged, stable mediastinal contours. Lateral view curvilinear densities over the heart suggestive of coronary artery stents. Diaphragm eventration. No focal alveolar consolidation, no definite pleural effusion seen. No typical findings of pulmonary edema.\nIMPRESSION: Cardiomegaly, no acute pulmonary findings",
+    "reference_text": "Your heart is moderately enlarged, while the outline of the central chest space is unchanged. Curved dense lines over the heart likely represent coronary artery stents. Part of the breathing muscle beneath the lungs bulges slightly upward (diaphragm eventration). There is no localized lung fluid or infection, no definite fluid around the lungs, and no sign of fluid buildup inside the lungs.",
+    "predicted_text": "Heart size moderately enlarged, unchanged outlines of the central chest space. Lateral view curvilinear densities over the heart suggestingive of coronary artery stents. The breathing muscle buildup in the diaphragm eventration. There is no focal alveolar fluid or infection filling part of the lung, no definite extra fluid around the lung seen. No typical findings of fluid buildup inside the lungs. An enlarged heart, no acute pulmonary findings.",
+    "needs_human_review": true,
+    "review_reasons": [
+      "1 inconclusive claim(s)"
+    ],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "eventration",
+          "canonical_finding": "elevated hemidiaphragm",
+          "anatomical_location": "diaphragm",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Diaphragm eventration.",
+          "char_start": 159,
+          "char_end": 181,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_001",
+          "finding": "eventration",
+          "canonical_finding": "elevated hemidiaphragm",
+          "anatomical_location": "diaphragm",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "The breathing muscle buildup in the diaphragm eventration.",
+          "char_start": 170,
+          "char_end": 228,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "The breathing muscle buildup in the diaphragm eventration.",
+        "simplified_char_start": 170,
+        "simplified_char_end": 228,
+        "nli_scores": {
+          "entailment": 0.3829,
+          "neutral": 0.6149,
+          "contradiction": 0.0022
+        },
+        "surface_similarity": 0.4179,
+        "explanation": "Ontology match found for 'elevated hemidiaphragm' (surface_similarity=0.42), but independent NLI entailment was inconclusive (0.38 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "consolidation",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 182,
+          "char_end": 249,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "fluid or infection filling part of the lung",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is no focal alveolar fluid or infection filling part of the lung, no definite extra fluid around the lung seen.",
+          "char_start": 229,
+          "char_end": 346,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is no focal alveolar fluid or infection filling part of the lung, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 229,
+        "simplified_char_end": 346,
+        "nli_scores": {
+          "entailment": 0.997,
+          "neutral": 0.0028,
+          "contradiction": 0.0002
+        },
+        "surface_similarity": 0.413,
+        "explanation": "Claim 'focal consolidation' aligned in polarity/certainty and entailed by output (entailment=1.00).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "pleural effusion",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 182,
+          "char_end": 249,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "extra fluid around the lung",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "There is no focal alveolar fluid or infection filling part of the lung, no definite extra fluid around the lung seen.",
+          "char_start": 229,
+          "char_end": 346,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "There is no focal alveolar fluid or infection filling part of the lung, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 229,
+        "simplified_char_end": 346,
+        "nli_scores": {
+          "entailment": 0.9877,
+          "neutral": 0.0114,
+          "contradiction": 0.0009
+        },
+        "surface_similarity": 0.413,
+        "explanation": "Claim 'pleural effusion' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_004",
+          "finding": "edema",
+          "canonical_finding": "pulmonary edema",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No typical findings of pulmonary edema.",
+          "char_start": 250,
+          "char_end": 289,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_004",
+          "finding": "fluid buildup inside the lungs",
+          "canonical_finding": "pulmonary edema",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "No typical findings of fluid buildup inside the lungs.",
+          "char_start": 347,
+          "char_end": 401,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "No typical findings of fluid buildup inside the lungs.",
+        "simplified_char_start": 347,
+        "simplified_char_end": 401,
+        "nli_scores": {
+          "entailment": 0.9963,
+          "neutral": 0.0032,
+          "contradiction": 0.0005
+        },
+        "surface_similarity": 0.4829,
+        "explanation": "Claim 'pulmonary edema' aligned in polarity/certainty and entailed by output (entailment=1.00).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_005",
+          "finding": "Cardiomegaly",
+          "canonical_finding": "cardiomegaly",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Cardiomegaly, no acute pulmonary findings",
+          "char_start": 302,
+          "char_end": 343,
+          "source_section": "IMPRESSION"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_005",
+          "finding": "enlarged heart",
+          "canonical_finding": "cardiomegaly",
+          "anatomical_location": "heart / pericardium",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "An enlarged heart, no acute pulmonary findings.",
+          "char_start": 402,
+          "char_end": 449,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "An enlarged heart, no acute pulmonary findings.",
+        "simplified_char_start": 402,
+        "simplified_char_end": 449,
+        "nli_scores": {
+          "entailment": 0.9964,
+          "neutral": 0.0033,
+          "contradiction": 0.0003
+        },
+        "surface_similarity": 0.6364,
+        "explanation": "Claim 'cardiomegaly' aligned in polarity/certainty and entailed by output (entailment=1.00).",
+        "flagged_for_human_review": false
+      }
+    ],
+    "unsupported_claims": []
+  },
+  {
+    "category": "certainty_shift_caught",
+    "model": "proposed_claim_guided_flan_t5",
+    "report_id": "867",
+    "eval_stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: Heart size near top normal, bilateral hilar fullness nonspecific in appearance, mild aortic ectasia/tortuosity. Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left. Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen. Atrial septal occluder artifact. Mild spine curvature.\nIMPRESSION: Borderline heart size and abnormal interstitial pulmonary pattern which may be compatible with chronic interstitial change, differential diagnosis is and includes asymmetric pulmonary edema, inflammation, atypical infection, infiltrative process. Comparison with previous exams would be of. Bilateral hilar fullness may indicate pulmonary hypertension and clinical correlation is recommended, differential diagnosis reactive lymphadenopathy, metastatic disease.",
+    "reference_text": "Your heart size is near the upper end of normal (borderline). There is mild curving and widening of the main chest artery and a mild curve of the spine. The lungs show flattened breathing muscles, brighter lung tops that may suggest emphysema, irregular supportive lung lines (more on the right than left), a prominent fat pad on the left side of the heart, and a previously placed heart septal closure device. Fullness near both lung roots and an abnormal interstitial lung pattern could fit chronic lung changes, uneven fluid buildup, inflammation, infection, or swollen lymph nodes, so your doctor should correlate this with symptoms and prior scans. There is no localized lung consolidation and no definite fluid around the lungs.",
+    "predicted_text": "Heart size near top normal, on both sides hilar fullness nonspecific in appearance, mild aortic ectasia/tortuosity. Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left. Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen. Atrial septal occluder artifact. There is mild spine curvature. Borderline heart size and abnormal interstitial pulmonary pattern which may be matching chronic interstial change, differential diagnosis is and includes asymmetric fluid buildup in blood vessel walls, inflammation, atypical infection, cloudy patch of fluid or infection. Comparative with previous exams would be of. On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+    "needs_human_review": true,
+    "review_reasons": [
+      "1 omitted clinical claim(s)",
+      "1 certainty shift(s)",
+      "1 unsupported/new claim(s)",
+      "2 inconclusive claim(s)"
+    ],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "emphysema",
+          "canonical_finding": "emphysema / hyperinflation",
+          "anatomical_location": "lung apices",
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left.",
+          "char_start": 122,
+          "char_end": 259,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "lung over-expanded",
+          "canonical_finding": "emphysema / hyperinflation",
+          "anatomical_location": "bilateral",
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+          "char_start": 810,
+          "char_end": 954,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+        "simplified_char_start": 810,
+        "simplified_char_end": 954,
+        "nli_scores": {
+          "entailment": 0.0361,
+          "neutral": 0.9637,
+          "contradiction": 0.0002
+        },
+        "surface_similarity": 0.1606,
+        "explanation": "Ontology match found for 'emphysema / hyperinflation' (surface_similarity=0.16), but independent NLI entailment was inconclusive (0.04 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "interstitial markings",
+          "canonical_finding": "interstitial prominence",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left.",
+          "char_start": 122,
+          "char_end": 259,
+          "source_section": "FINDINGS"
+        },
+        "status": "certainty_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "supportive tissue lines in the lung",
+          "canonical_finding": "interstitial prominence",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left.",
+          "char_start": 116,
+          "char_end": 302,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left.",
+        "simplified_char_start": 116,
+        "simplified_char_end": 302,
+        "nli_scores": {
+          "entailment": 0.9582,
+          "neutral": 0.0403,
+          "contradiction": 0.0015
+        },
+        "surface_similarity": 0.6246,
+        "explanation": "Diagnostic certainty shifted for 'interstitial prominence' (source=possible, output=definite).",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "consolidation",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 260,
+          "char_end": 358,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "localized area of dense lung tissue or fluid",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+          "char_start": 303,
+          "char_end": 428,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.9827,
+          "neutral": 0.0163,
+          "contradiction": 0.001
+        },
+        "surface_similarity": 0.493,
+        "explanation": "Claim 'focal consolidation' aligned in polarity/certainty and entailed by output (entailment=0.98).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_004",
+          "finding": "pleural effusion",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 260,
+          "char_end": 358,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_004",
+          "finding": "extra fluid around the lung",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+          "char_start": 303,
+          "char_end": 428,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.9878,
+          "neutral": 0.0112,
+          "contradiction": 0.001
+        },
+        "surface_similarity": 0.493,
+        "explanation": "Claim 'pleural effusion' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_005",
+          "finding": "edema",
+          "canonical_finding": "pulmonary edema",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline heart size and abnormal interstitial pulmonary pattern which may be compatible with chronic interstitial change, differential diagnosis is and includes asymmetric pulmonary edema, inflammation, atypical infection, infiltrative process.",
+          "char_start": 426,
+          "char_end": 672,
+          "source_section": "IMPRESSION"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": null,
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.7111,
+          "neutral": 0.2867,
+          "contradiction": 0.0022
+        },
+        "surface_similarity": 0.0997,
+        "explanation": "Partial NLI support for 'pulmonary edema' (entailment=0.71), but certainty or explicit mapping could not be confirmed automatically; flagged for human review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_006",
+          "finding": "lymphadenopathy",
+          "canonical_finding": "lymphadenopathy",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Bilateral hilar fullness may indicate pulmonary hypertension and clinical correlation is recommended, differential diagnosis reactive lymphadenopathy, metastatic disease.",
+          "char_start": 717,
+          "char_end": 887,
+          "source_section": "IMPRESSION"
+        },
+        "status": "missing",
+        "matched_simplified_claim": null,
+        "matched_simplified_sentence": "Atrial septal occluder artifact.",
+        "simplified_char_start": 429,
+        "simplified_char_end": 461,
+        "nli_scores": {
+          "entailment": 0.2779,
+          "neutral": 0.6571,
+          "contradiction": 0.065
+        },
+        "surface_similarity": 0.0644,
+        "explanation": "Source claim 'lymphadenopathy' appears omitted from simplified output (max entailment=0.28).",
+        "flagged_for_human_review": true
+      }
+    ],
+    "unsupported_claims": [
+      {
+        "simplified_claim": {
+          "claim_id": "claim_005",
+          "finding": "cloudy patch of fluid or infection",
+          "canonical_finding": "pneumonia / infiltrate",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline heart size and abnormal interstitial pulmonary pattern which may be matching chronic interstial change, differential diagnosis is and includes asymmetric fluid buildup in blood vessel walls, inflammation, atypical infection, cloudy patch of fluid or infection.",
+          "char_start": 493,
+          "char_end": 764,
+          "source_section": null
+        },
+        "status": "unsupported",
+        "best_source_sentence": "Atrial septal occluder artifact.",
+        "source_char_start": 359,
+        "source_char_end": 391,
+        "nli_scores": {
+          "entailment": 0.2104,
+          "neutral": 0.7382,
+          "contradiction": 0.0515
+        },
+        "explanation": "Unsupported or newly introduced claim 'pneumonia / infiltrate' (polarity=positive) not entailed by source report (max entailment=0.21, contradiction=0.05).",
+        "flagged_for_human_review": true
+      }
+    ]
+  },
+  {
+    "category": "omission_caught",
+    "model": "proposed_claim_guided_flan_t5",
+    "report_id": "867",
+    "eval_stratum": "uncertain_hedged",
+    "source_report": "FINDINGS: Heart size near top normal, bilateral hilar fullness nonspecific in appearance, mild aortic ectasia/tortuosity. Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left. Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen. Atrial septal occluder artifact. Mild spine curvature.\nIMPRESSION: Borderline heart size and abnormal interstitial pulmonary pattern which may be compatible with chronic interstitial change, differential diagnosis is and includes asymmetric pulmonary edema, inflammation, atypical infection, infiltrative process. Comparison with previous exams would be of. Bilateral hilar fullness may indicate pulmonary hypertension and clinical correlation is recommended, differential diagnosis reactive lymphadenopathy, metastatic disease.",
+    "reference_text": "Your heart size is near the upper end of normal (borderline). There is mild curving and widening of the main chest artery and a mild curve of the spine. The lungs show flattened breathing muscles, brighter lung tops that may suggest emphysema, irregular supportive lung lines (more on the right than left), a prominent fat pad on the left side of the heart, and a previously placed heart septal closure device. Fullness near both lung roots and an abnormal interstitial lung pattern could fit chronic lung changes, uneven fluid buildup, inflammation, infection, or swollen lymph nodes, so your doctor should correlate this with symptoms and prior scans. There is no localized lung consolidation and no definite fluid around the lungs.",
+    "predicted_text": "Heart size near top normal, on both sides hilar fullness nonspecific in appearance, mild aortic ectasia/tortuosity. Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left. Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen. Atrial septal occluder artifact. There is mild spine curvature. Borderline heart size and abnormal interstitial pulmonary pattern which may be matching chronic interstial change, differential diagnosis is and includes asymmetric fluid buildup in blood vessel walls, inflammation, atypical infection, cloudy patch of fluid or infection. Comparative with previous exams would be of. On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+    "needs_human_review": true,
+    "review_reasons": [
+      "1 omitted clinical claim(s)",
+      "1 certainty shift(s)",
+      "1 unsupported/new claim(s)",
+      "2 inconclusive claim(s)"
+    ],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "emphysema",
+          "canonical_finding": "emphysema / hyperinflation",
+          "anatomical_location": "lung apices",
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left.",
+          "char_start": 122,
+          "char_end": 259,
+          "source_section": "FINDINGS"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": {
+          "claim_id": "claim_006",
+          "finding": "lung over-expanded",
+          "canonical_finding": "emphysema / hyperinflation",
+          "anatomical_location": "bilateral",
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+          "char_start": 810,
+          "char_end": 954,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "On both sides fullness may indicate lung over-expanded lungs holding extra air may indicate pulmonary blood vessel markings, metastatic disease.",
+        "simplified_char_start": 810,
+        "simplified_char_end": 954,
+        "nli_scores": {
+          "entailment": 0.0361,
+          "neutral": 0.9637,
+          "contradiction": 0.0002
+        },
+        "surface_similarity": 0.1606,
+        "explanation": "Ontology match found for 'emphysema / hyperinflation' (surface_similarity=0.16), but independent NLI entailment was inconclusive (0.04 < 0.55); flagged for clinician review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "interstitial markings",
+          "canonical_finding": "interstitial prominence",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "possible",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestive of emphysema, and irregular interstitial markings, right greater than left.",
+          "char_start": 122,
+          "char_end": 259,
+          "source_section": "FINDINGS"
+        },
+        "status": "certainty_changed",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "supportive tissue lines in the lung",
+          "canonical_finding": "interstitial prominence",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left.",
+          "char_start": 116,
+          "char_end": 302,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Diaphragm flattening and relative apical lucencies suggestingive of damaged air sacs in the lungs (emphysema), and irregular supportive tissue lines in the lung, right greater than left.",
+        "simplified_char_start": 116,
+        "simplified_char_end": 302,
+        "nli_scores": {
+          "entailment": 0.9582,
+          "neutral": 0.0403,
+          "contradiction": 0.0015
+        },
+        "surface_similarity": 0.6246,
+        "explanation": "Diagnostic certainty shifted for 'interstitial prominence' (source=possible, output=definite).",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "consolidation",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": null,
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 260,
+          "char_end": 358,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "localized area of dense lung tissue or fluid",
+          "canonical_finding": "focal consolidation",
+          "anatomical_location": "lungs",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+          "char_start": 303,
+          "char_end": 428,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.9827,
+          "neutral": 0.0163,
+          "contradiction": 0.001
+        },
+        "surface_similarity": 0.493,
+        "explanation": "Claim 'focal consolidation' aligned in polarity/certainty and entailed by output (entailment=0.98).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_004",
+          "finding": "pleural effusion",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no focal alveolar consolidation, no definite pleural effusion seen.",
+          "char_start": 260,
+          "char_end": 358,
+          "source_section": "FINDINGS"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_004",
+          "finding": "extra fluid around the lung",
+          "canonical_finding": "pleural effusion",
+          "anatomical_location": "pleura",
+          "polarity": "negative",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+          "char_start": 303,
+          "char_end": 428,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.9878,
+          "neutral": 0.0112,
+          "contradiction": 0.001
+        },
+        "surface_similarity": 0.493,
+        "explanation": "Claim 'pleural effusion' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_005",
+          "finding": "edema",
+          "canonical_finding": "pulmonary edema",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline heart size and abnormal interstitial pulmonary pattern which may be compatible with chronic interstitial change, differential diagnosis is and includes asymmetric pulmonary edema, inflammation, atypical infection, infiltrative process.",
+          "char_start": 426,
+          "char_end": 672,
+          "source_section": "IMPRESSION"
+        },
+        "status": "inconclusive_human_review",
+        "matched_simplified_claim": null,
+        "matched_simplified_sentence": "Prominent left epicardial fat, no localized area of dense lung tissue or fluid, no definite extra fluid around the lung seen.",
+        "simplified_char_start": 303,
+        "simplified_char_end": 428,
+        "nli_scores": {
+          "entailment": 0.7111,
+          "neutral": 0.2867,
+          "contradiction": 0.0022
+        },
+        "surface_similarity": 0.0997,
+        "explanation": "Partial NLI support for 'pulmonary edema' (entailment=0.71), but certainty or explicit mapping could not be confirmed automatically; flagged for human review.",
+        "flagged_for_human_review": true
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_006",
+          "finding": "lymphadenopathy",
+          "canonical_finding": "lymphadenopathy",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Bilateral hilar fullness may indicate pulmonary hypertension and clinical correlation is recommended, differential diagnosis reactive lymphadenopathy, metastatic disease.",
+          "char_start": 717,
+          "char_end": 887,
+          "source_section": "IMPRESSION"
+        },
+        "status": "missing",
+        "matched_simplified_claim": null,
+        "matched_simplified_sentence": "Atrial septal occluder artifact.",
+        "simplified_char_start": 429,
+        "simplified_char_end": 461,
+        "nli_scores": {
+          "entailment": 0.2779,
+          "neutral": 0.6571,
+          "contradiction": 0.065
+        },
+        "surface_similarity": 0.0644,
+        "explanation": "Source claim 'lymphadenopathy' appears omitted from simplified output (max entailment=0.28).",
+        "flagged_for_human_review": true
+      }
+    ],
+    "unsupported_claims": [
+      {
+        "simplified_claim": {
+          "claim_id": "claim_005",
+          "finding": "cloudy patch of fluid or infection",
+          "canonical_finding": "pneumonia / infiltrate",
+          "anatomical_location": null,
+          "polarity": "positive",
+          "certainty": "uncertain",
+          "severity": null,
+          "supporting_sentence": "Borderline heart size and abnormal interstitial pulmonary pattern which may be matching chronic interstial change, differential diagnosis is and includes asymmetric fluid buildup in blood vessel walls, inflammation, atypical infection, cloudy patch of fluid or infection.",
+          "char_start": 493,
+          "char_end": 764,
+          "source_section": null
+        },
+        "status": "unsupported",
+        "best_source_sentence": "Atrial septal occluder artifact.",
+        "source_char_start": 359,
+        "source_char_end": 391,
+        "nli_scores": {
+          "entailment": 0.2104,
+          "neutral": 0.7382,
+          "contradiction": 0.0515
+        },
+        "explanation": "Unsupported or newly introduced claim 'pneumonia / infiltrate' (polarity=positive) not entailed by source report (max entailment=0.21, contradiction=0.05).",
+        "flagged_for_human_review": true
+      }
+    ]
+  },
+  {
+    "category": "cleanly_verified_output",
+    "model": "proposed_claim_guided_flan_t5",
+    "report_id": "3990",
+    "eval_stratum": "uncertain_hedged",
+    "source_report": "IMPRESSION: Possible tuberculosis. Right upper lobe fibronodular infiltrate. Possible right upper lobe cavity. Heart size normal. Lungs are clear",
+    "reference_text": "There is a fibrous and nodular patch of fluid or infection in the upper right lung with a possible small cavity, raising the possibility of tuberculosis. Your heart size is normal, and the rest of the lungs appear clear.",
+    "predicted_text": "Possible tuberculosis. Upper part of the right lung fibronodular cloudy patch of fluid or infection. Possible upper part of a right lung cavity. Heart size normal. The lungs look clear.",
+    "needs_human_review": false,
+    "review_reasons": [],
+    "verified_claims": [
+      {
+        "source_claim": {
+          "claim_id": "claim_001",
+          "finding": "infiltrate",
+          "canonical_finding": "pneumonia / infiltrate",
+          "anatomical_location": "right upper lobe",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Right upper lobe fibronodular infiltrate.",
+          "char_start": 35,
+          "char_end": 76,
+          "source_section": "IMPRESSION"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_001",
+          "finding": "cloudy patch of fluid or infection",
+          "canonical_finding": "pneumonia / infiltrate",
+          "anatomical_location": "right upper lobe",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Upper part of the right lung fibronodular cloudy patch of fluid or infection.",
+          "char_start": 23,
+          "char_end": 100,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Upper part of the right lung fibronodular cloudy patch of fluid or infection.",
+        "simplified_char_start": 23,
+        "simplified_char_end": 100,
+        "nli_scores": {
+          "entailment": 0.9785,
+          "neutral": 0.0212,
+          "contradiction": 0.0003
+        },
+        "surface_similarity": 0.3275,
+        "explanation": "Claim 'pneumonia / infiltrate' aligned in polarity/certainty and entailed by output (entailment=0.98).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_002",
+          "finding": "Heart size normal",
+          "canonical_finding": "normal heart and mediastinal contour",
+          "anatomical_location": "heart / pericardium",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Heart size normal.",
+          "char_start": 111,
+          "char_end": 129,
+          "source_section": "IMPRESSION"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_002",
+          "finding": "Heart size normal",
+          "canonical_finding": "normal heart and mediastinal contour",
+          "anatomical_location": "heart / pericardium",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Heart size normal.",
+          "char_start": 145,
+          "char_end": 163,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "Heart size normal.",
+        "simplified_char_start": 145,
+        "simplified_char_end": 163,
+        "nli_scores": {
+          "entailment": 0.9946,
+          "neutral": 0.0053,
+          "contradiction": 0.0001
+        },
+        "surface_similarity": 1.0,
+        "explanation": "Claim 'normal heart and mediastinal contour' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      },
+      {
+        "source_claim": {
+          "claim_id": "claim_003",
+          "finding": "Lungs are clear",
+          "canonical_finding": "normal / clear lungs",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "Lungs are clear",
+          "char_start": 130,
+          "char_end": 145,
+          "source_section": "IMPRESSION"
+        },
+        "status": "preserved",
+        "matched_simplified_claim": {
+          "claim_id": "claim_003",
+          "finding": "lungs look clear",
+          "canonical_finding": "normal / clear lungs",
+          "anatomical_location": "lungs",
+          "polarity": "positive",
+          "certainty": "definite",
+          "severity": null,
+          "supporting_sentence": "The lungs look clear.",
+          "char_start": 164,
+          "char_end": 185,
+          "source_section": null
+        },
+        "matched_simplified_sentence": "The lungs look clear.",
+        "simplified_char_start": 164,
+        "simplified_char_end": 185,
+        "nli_scores": {
+          "entailment": 0.9904,
+          "neutral": 0.0094,
+          "contradiction": 0.0003
+        },
+        "surface_similarity": 0.5333,
+        "explanation": "Claim 'normal / clear lungs' aligned in polarity/certainty and entailed by output (entailment=0.99).",
+        "flagged_for_human_review": false
+      }
+    ],
+    "unsupported_claims": []
+  }
+]

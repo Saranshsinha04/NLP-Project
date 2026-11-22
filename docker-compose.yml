@@ -1,0 +1,76 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
+    container_name: claimpreserve-backend
+    ports:
+      - "8000:8000"
+    environment:
+      CLAIMPRESERVE_ENV: production
+      CLAIMPRESERVE_DEVICE: auto
+      CLAIMPRESERVE_MODEL_NAME: google/flan-t5-small
+      CLAIMPRESERVE_BASELINE_CHECKPOINT: /app/checkpoints/baseline_flan_t5
+      CLAIMPRESERVE_ABLATION_CHECKPOINT: /app/checkpoints/ablation_findings_only_flan_t5
+      CLAIMPRESERVE_PROPOSED_CHECKPOINT: /app/checkpoints/claim_guided_flan_t5
+      CLAIMPRESERVE_NLI_MODEL: cross-encoder/nli-deberta-v3-small
+      CLAIMPRESERVE_DATA_DIR: /app/data
+      CLAIMPRESERVE_RESULTS_DIR: /app/results
+      CLAIMPRESERVE_MAX_UPLOAD_MB: "5"
+      CLAIMPRESERVE_API_HOST: 0.0.0.0
+      CLAIMPRESERVE_API_PORT: "8000"
+      CLAIMPRESERVE_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      HF_HOME: /cache/huggingface
+    volumes:
+      - ./checkpoints:/app/checkpoints:ro
+      - ./results:/app/results:ro
+      - ./data/curated:/app/data/curated:ro
+      - hf_cache:/cache/huggingface
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: claimpreserve-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
+    name: claimpreserve_hf_cache

@@ -1,0 +1,113 @@
+{
+  "note": "Preliminary claim metrics use Stage A extractor matching; independent Stage C NLI verification is added in Phase 4.",
+  "results": {
+    "zero_shot_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "rouge1": 0.224,
+        "rouge2": 0.1577,
+        "rougeL": 0.2199,
+        "bertscore_f1": 0.867,
+        "bertscore_model": "roberta-large",
+        "avg_fre_source": 24.12,
+        "avg_fre_output": 2.19,
+        "avg_fre_gain": -21.92,
+        "avg_sent_len_source": 6.85,
+        "avg_sent_len_output": 5.7,
+        "mean_latency_ms": 409.08,
+        "median_latency_ms": 374.46,
+        "preliminary_claim_metrics": {
+          "total_source_claims": 1447,
+          "covered_source_claims": 466,
+          "claim_coverage": 0.322,
+          "omission_rate": 0.678,
+          "polarity_preservation_on_matched": 0.9828,
+          "total_uncertain_source_claims": 108,
+          "uncertain_source_claims_matched": 35,
+          "uncertainty_preservation_on_matched": 0.8571,
+          "uncertainty_preservation_overall": 0.2778
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "rouge1": 0.1508,
+        "rouge2": 0.0388,
+        "rougeL": 0.1214,
+        "bertscore_f1": 0.8526,
+        "bertscore_model": "roberta-large",
+        "avg_fre_source": 19.32,
+        "avg_fre_output": -2.27,
+        "avg_fre_gain": -21.59,
+        "avg_sent_len_source": 6.81,
+        "avg_sent_len_output": 5.82,
+        "mean_latency_ms": 446.84,
+        "median_latency_ms": 466.74,
+        "preliminary_claim_metrics": {
+          "total_source_claims": 249,
+          "covered_source_claims": 77,
+          "claim_coverage": 0.3092,
+          "omission_rate": 0.6908,
+          "polarity_preservation_on_matched": 1.0,
+          "total_uncertain_source_claims": 26,
+          "uncertain_source_claims_matched": 6,
+          "uncertainty_preservation_on_matched": 0.6667,
+          "uncertainty_preservation_overall": 0.1538
+        }
+      }
+    },
+    "baseline_ft_flan_t5": {
+      "test": {
+        "num_examples": 313,
+        "rouge1": 0.9045,
+        "rouge2": 0.8455,
+        "rougeL": 0.8934,
+        "bertscore_f1": 0.9788,
+        "bertscore_model": "roberta-large",
+        "avg_fre_source": 24.12,
+        "avg_fre_output": 67.34,
+        "avg_fre_gain": 43.22,
+        "avg_sent_len_source": 6.85,
+        "avg_sent_len_output": 10.65,
+        "mean_latency_ms": 905.76,
+        "median_latency_ms": 867.55,
+        "preliminary_claim_metrics": {
+          "total_source_claims": 1447,
+          "covered_source_claims": 1269,
+          "claim_coverage": 0.877,
+          "omission_rate": 0.123,
+          "polarity_preservation_on_matched": 0.9606,
+          "total_uncertain_source_claims": 108,
+          "uncertain_source_claims_matched": 97,
+          "uncertainty_preservation_on_matched": 0.6907,
+          "uncertainty_preservation_overall": 0.6204
+        }
+      },
+      "researcher_audited_50": {
+        "num_examples": 50,
+        "rouge1": 0.6,
+        "rouge2": 0.2939,
+        "rougeL": 0.4582,
+        "bertscore_f1": 0.9101,
+        "bertscore_model": "roberta-large",
+        "avg_fre_source": 19.32,
+        "avg_fre_output": 65.91,
+        "avg_fre_gain": 46.59,
+        "avg_sent_len_source": 6.81,
+        "avg_sent_len_output": 10.97,
+        "mean_latency_ms": 992.64,
+        "median_latency_ms": 1104.24,
+        "preliminary_claim_metrics": {
+          "total_source_claims": 249,
+          "covered_source_claims": 223,
+          "claim_coverage": 0.8956,
+          "omission_rate": 0.1044,
+          "polarity_preservation_on_matched": 0.9596,
+          "total_uncertain_source_claims": 26,
+          "uncertain_source_claims_matched": 23,
+          "uncertainty_preservation_on_matched": 0.4783,
+          "uncertainty_preservation_overall": 0.4231
+        }
+      }
+    }
+  }
+}

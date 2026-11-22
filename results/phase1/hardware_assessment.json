@@ -1,0 +1,202 @@
+{
+  "generated_at_utc": "2026-11-21T16:45:19.521240+00:00",
+  "system": {
+    "os_platform": "Windows-11-10.0.26200-SP0",
+    "os_system": "Windows",
+    "os_release": "11",
+    "machine": "AMD64",
+    "python_version": "3.13.4",
+    "python_executable": "C:\\Users\\saransh sinha\\Documents\\NLP Project\\.venv\\Scripts\\python.exe",
+    "cpu_physical_cores": 6,
+    "cpu_logical_cores": 12,
+    "ram_total_gb": 25.06,
+    "ram_available_gb": 9.9,
+    "disks": {
+      "C:": {
+        "total_gb": 510.79,
+        "used_gb": 351.72,
+        "free_gb": 159.07
+      },
+      "D:": {
+        "total_gb": 862.75,
+        "used_gb": 552.53,
+        "free_gb": 310.22
+      }
+    }
+  },
+  "gpu": {
+    "nvidia_smi_available": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce GTX 1650",
+        "memory_total": "4096 MiB",
+        "memory_free": "3935 MiB",
+        "driver_version": "592.82"
+      }
+    ],
+    "pytorch": {
+      "installed": true,
+      "version": "2.14.1+cu126",
+      "cuda_available": true,
+      "cuda_build_version": "12.6",
+      "cuda_device_count": 1,
+      "cuda_device_name": "NVIDIA GeForce GTX 1650"
+    }
+  },
+  "cli_tools": {
+    "node": "v22.16.0",
+    "npm": "11.6.0",
+    "git": "git version 2.49.0.windows.1"
+  },
+  "packages": {
+    "torch": {
+      "installed": true,
+      "version": "2.14.1+cu126"
+    },
+    "transformers": {
+      "installed": true,
+      "version": "5.24.0"
+    },
+    "peft": {
+      "installed": true,
+      "version": "0.22.0"
+    },
+    "accelerate": {
+      "installed": true,
+      "version": "1.16.0"
+    },
+    "datasets": {
+      "installed": true,
+      "version": "5.2.0"
+    },
+    "sentencepiece": {
+      "installed": true,
+      "version": "0.2.3"
+    },
+    "evaluate": {
+      "installed": false,
+      "version": null
+    },
+    "rouge-score": {
+      "installed": true,
+      "version": "0.1.2"
+    },
+    "bert-score": {
+      "installed": true,
+      "version": "0.3.13"
+    },
+    "sentence-transformers": {
+      "installed": true,
+      "version": "6.3.0"
+    },
+    "radgraph": {
+      "installed": true,
+      "version": "0.1.18"
+    },
+    "textstat": {
+      "installed": true,
+      "version": "0.7.13"
+    },
+    "spacy": {
+      "installed": true,
+      "version": "3.8.18"
+    },
+    "nltk": {
+      "installed": true,
+      "version": "3.10.4"
+    },
+    "fastapi": {
+      "installed": true,
+      "version": "0.165.0"
+    },
+    "uvicorn": {
+      "installed": true,
+      "version": "0.54.0"
+    },
+    "pydantic": {
+      "installed": true,
+      "version": "2.14.4"
+    },
+    "pypdf": {
+      "installed": true,
+      "version": "7.1.1"
+    },
+    "pdfplumber": {
+      "installed": true,
+      "version": "0.11.11"
+    },
+    "scikit-learn": {
+      "installed": true,
+      "version": "1.9.1"
+    },
+    "pandas": {
+      "installed": true,
+      "version": "3.1.1"
+    },
+    "matplotlib": {
+      "installed": true,
+      "version": "3.11.2"
+    },
+    "pytest": {
+      "installed": true,
+      "version": "9.2.0"
+    },
+    "PyYAML": {
+      "installed": true,
+      "version": "6.0.4"
+    },
+    "psutil": {
+      "installed": true,
+      "version": "7.2.2"
+    },
+    "requests": {
+      "installed": true,
+      "version": "2.34.2"
+    },
+    "httpx": {
+      "installed": true,
+      "version": "0.28.1"
+    }
+  },
+  "missing_recommended_packages": [
+    "evaluate"
+  ],
+  "hf_cache": {
+    "hub_dir": "C:\\Users\\saransh sinha\\.cache\\huggingface\\hub",
+    "exists": true,
+    "cached_models": [
+      "roberta-large",
+      "sentence-transformers/all-MiniLM-L6-v2"
+    ],
+    "cached_datasets": []
+  },
+  "model_sizing_feasibility": [
+    {
+      "model_id": "google/flan-t5-small",
+      "params_approx": "77M",
+      "disk_footprint_mb_approx": 310,
+      "gtx1650_4gb_strategy": "Full fine-tuning or LoRA in FP32 (batch=2-4, grad_accum=4-8)",
+      "cpu_fallback_feasible": true,
+      "recommended_role": "Fast baseline, ablation checks, and guaranteed CPU fallback",
+      "notes": "Feasible on available compute."
+    },
+    {
+      "model_id": "google/flan-t5-base",
+      "params_approx": "248M",
+      "disk_footprint_mb_approx": 990,
+      "gtx1650_4gb_strategy": "LoRA (r=16, alpha=32, q/v) + gradient checkpointing in FP32 (batch=2, grad_accum=8, max_len=512)",
+      "cpu_fallback_feasible": false,
+      "recommended_role": "Primary Stage B research model (requires CUDA .venv on GTX 1650)",
+      "notes": "Turing GTX 1650 lacks native BF16 tensor cores and T5 models can overflow in FP16; FP32 LoRA keeps optimizer state compact within 4 GB VRAM."
+    },
+    {
+      "model_id": "cross-encoder/nli-deberta-v3-small",
+      "params_approx": "141M (44M backbone + embeddings)",
+      "disk_footprint_mb_approx": 570,
+      "gtx1650_4gb_strategy": "Inference-only (FP32 batch=8-16), separate from Stage B generator",
+      "cpu_fallback_feasible": true,
+      "recommended_role": "Stage C independent NLI contradiction/entailment verifier",
+      "notes": "No training required; runs inference on sentence/claim pairs."
+    }
+  ]
+}

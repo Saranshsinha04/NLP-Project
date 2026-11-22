@@ -1,0 +1,318 @@
+{
+  "train": {
+    "reports": 2502,
+    "total_claims": 12113,
+    "avg_claims_per_report": 4.84,
+    "zero_claim_reports": 20,
+    "claims_with_location": 6635,
+    "claims_with_severity": 1181,
+    "polarity_distribution": {
+      "positive": 5599,
+      "negative": 6514
+    },
+    "certainty_distribution": {
+      "definite": 11407,
+      "uncertain": 164,
+      "possible": 542
+    },
+    "top_15_findings": [
+      [
+        "pleural effusion",
+        1968
+      ],
+      [
+        "pneumothorax",
+        1650
+      ],
+      [
+        "airspace opacity / disease",
+        1033
+      ],
+      [
+        "acute cardiopulmonary abnormality",
+        986
+      ],
+      [
+        "normal heart and mediastinal contour",
+        937
+      ],
+      [
+        "focal consolidation",
+        796
+      ],
+      [
+        "normal / clear lungs",
+        715
+      ],
+      [
+        "pneumonia / infiltrate",
+        475
+      ],
+      [
+        "degenerative spine changes",
+        398
+      ],
+      [
+        "atelectasis",
+        373
+      ],
+      [
+        "cardiomegaly",
+        350
+      ],
+      [
+        "calcified granuloma",
+        247
+      ],
+      [
+        "pulmonary edema",
+        245
+      ],
+      [
+        "pulmonary nodule",
+        245
+      ],
+      [
+        "scarring / fibrosis",
+        229
+      ]
+    ]
+  },
+  "val": {
+    "reports": 313,
+    "total_claims": 1561,
+    "avg_claims_per_report": 4.99,
+    "zero_claim_reports": 2,
+    "claims_with_location": 848,
+    "claims_with_severity": 151,
+    "polarity_distribution": {
+      "negative": 808,
+      "positive": 753
+    },
+    "certainty_distribution": {
+      "definite": 1433,
+      "uncertain": 33,
+      "possible": 95
+    },
+    "top_15_findings": [
+      [
+        "pleural effusion",
+        246
+      ],
+      [
+        "pneumothorax",
+        214
+      ],
+      [
+        "normal heart and mediastinal contour",
+        138
+      ],
+      [
+        "airspace opacity / disease",
+        125
+      ],
+      [
+        "acute cardiopulmonary abnormality",
+        114
+      ],
+      [
+        "focal consolidation",
+        95
+      ],
+      [
+        "normal / clear lungs",
+        93
+      ],
+      [
+        "pneumonia / infiltrate",
+        76
+      ],
+      [
+        "atelectasis",
+        57
+      ],
+      [
+        "cardiomegaly",
+        53
+      ],
+      [
+        "degenerative spine changes",
+        37
+      ],
+      [
+        "pulmonary nodule",
+        37
+      ],
+      [
+        "calcified granuloma",
+        37
+      ],
+      [
+        "low lung volumes",
+        31
+      ],
+      [
+        "rib / acute fracture",
+        27
+      ]
+    ]
+  },
+  "test": {
+    "reports": 313,
+    "total_claims": 1504,
+    "avg_claims_per_report": 4.81,
+    "zero_claim_reports": 3,
+    "claims_with_location": 825,
+    "claims_with_severity": 144,
+    "polarity_distribution": {
+      "negative": 841,
+      "positive": 663
+    },
+    "certainty_distribution": {
+      "definite": 1392,
+      "possible": 74,
+      "uncertain": 38
+    },
+    "top_15_findings": [
+      [
+        "pleural effusion",
+        255
+      ],
+      [
+        "pneumothorax",
+        204
+      ],
+      [
+        "acute cardiopulmonary abnormality",
+        132
+      ],
+      [
+        "airspace opacity / disease",
+        119
+      ],
+      [
+        "normal heart and mediastinal contour",
+        111
+      ],
+      [
+        "focal consolidation",
+        99
+      ],
+      [
+        "normal / clear lungs",
+        87
+      ],
+      [
+        "pneumonia / infiltrate",
+        59
+      ],
+      [
+        "cardiomegaly",
+        44
+      ],
+      [
+        "atelectasis",
+        40
+      ],
+      [
+        "calcified granuloma",
+        39
+      ],
+      [
+        "pulmonary edema",
+        39
+      ],
+      [
+        "pulmonary nodule",
+        32
+      ],
+      [
+        "degenerative spine changes",
+        32
+      ],
+      [
+        "low lung volumes",
+        26
+      ]
+    ]
+  },
+  "researcher_audited_50": {
+    "reports": 50,
+    "total_claims": 256,
+    "avg_claims_per_report": 5.12,
+    "zero_claim_reports": 1,
+    "claims_with_location": 136,
+    "claims_with_severity": 21,
+    "polarity_distribution": {
+      "positive": 118,
+      "negative": 138
+    },
+    "certainty_distribution": {
+      "definite": 226,
+      "possible": 21,
+      "uncertain": 9
+    },
+    "top_15_findings": [
+      [
+        "pleural effusion",
+        46
+      ],
+      [
+        "pneumothorax",
+        36
+      ],
+      [
+        "airspace opacity / disease",
+        22
+      ],
+      [
+        "acute cardiopulmonary abnormality",
+        20
+      ],
+      [
+        "focal consolidation",
+        17
+      ],
+      [
+        "normal heart and mediastinal contour",
+        16
+      ],
+      [
+        "normal / clear lungs",
+        12
+      ],
+      [
+        "pneumonia / infiltrate",
+        11
+      ],
+      [
+        "atelectasis",
+        9
+      ],
+      [
+        "emphysema / hyperinflation",
+        8
+      ],
+      [
+        "pulmonary edema",
+        7
+      ],
+      [
+        "cardiomegaly",
+        7
+      ],
+      [
+        "scarring / fibrosis",
+        7
+      ],
+      [
+        "interstitial prominence",
+        5
+      ],
+      [
+        "degenerative spine changes",
+        5
+      ]
+    ]
+  }
+}

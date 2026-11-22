@@ -1,0 +1,5 @@
+model,eval_split,num_examples,rouge1,rouge2,rougeL,bertscore_f1,claim_coverage,omission_rate,polarity_preservation,uncertainty_preservation_matched,avg_fre_source,avg_fre_output,avg_sent_len_output,mean_latency_ms
+zero_shot_flan_t5,test,313,0.224,0.1577,0.2199,0.867,0.322,0.678,0.9828,0.8571,24.12,2.19,5.7,409.08
+zero_shot_flan_t5,researcher_audited_50,50,0.1508,0.0388,0.1214,0.8526,0.3092,0.6908,1.0,0.6667,19.32,-2.27,5.82,446.84
+baseline_ft_flan_t5,test,313,0.9045,0.8455,0.8934,0.9788,0.877,0.123,0.9606,0.6907,24.12,67.34,10.65,905.76
+baseline_ft_flan_t5,researcher_audited_50,50,0.6,0.2939,0.4582,0.9101,0.8956,0.1044,0.9596,0.4783,19.32,65.91,10.97,992.64

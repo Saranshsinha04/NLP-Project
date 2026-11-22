@@ -1,0 +1,430 @@
+{
+  "generated_at_utc": "2026-11-21T15:54:16.585268+00:00",
+  "probe_mode": "read_only_metadata_and_head_only",
+  "openi_reports": {
+    "url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz",
+    "final_url": "https://openi.nlm.nih.gov/imgs/collections/NLMCXR_reports.tgz",
+    "reachable": true,
+    "status_code": 200,
+    "content_length_bytes": 1112632,
+    "content_length_mb": 1.061,
+    "content_type": "application/x-gzip",
+    "last_modified": "Tue, 06 Jun 2017 13:24:26 GMT",
+    "error": null
+  },
+  "huggingface_datasets": [
+    {
+      "repo_id": "ykumards/open-i",
+      "api_url": "https://huggingface.co/api/datasets/ykumards/open-i",
+      "reachable": true,
+      "status_code": 200,
+      "gated": false,
+      "private": false,
+      "disabled": false,
+      "downloads": 1146,
+      "likes": 4,
+      "license": "cc-by-nd-4.0",
+      "size_categories": [
+        "size_categories:1K<n<10K"
+      ],
+      "files_count": 7,
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "data/train-00000-of-00005-c80629f6027d8eb1.parquet",
+        "data/train-00001-of-00005-07e6c158a3f56170.parquet",
+        "data/train-00002-of-00005-653f05c8b15c22c6.parquet",
+        "data/train-00003-of-00005-1d66a487a8489b7f.parquet",
+        "data/train-00004-of-00005-208b7d689f1c7b70.parquet"
+      ],
+      "error": null
+    },
+    {
+      "repo_id": "cbasu/Med-EASi",
+      "api_url": "https://huggingface.co/api/datasets/cbasu/Med-EASi",
+      "reachable": true,
+      "status_code": 200,
+      "gated": false,
+      "private": false,
+      "disabled": false,
+      "downloads": 555,
+      "likes": 8,
+      "license": null,
+      "size_categories": [
+        "size_categories:1K<n<10K"
+      ],
+      "files_count": 5,
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "test.csv",
+        "train.csv",
+        "validation.csv"
+      ],
+      "error": null
+    },
+    {
+      "repo_id": "liliya-makhmutova/medical_texts_simplification",
+      "api_url": "https://huggingface.co/api/datasets/liliya-makhmutova/medical_texts_simplification",
+      "reachable": true,
+      "status_code": 200,
+      "gated": false,
+      "private": false,
+      "disabled": false,
+      "downloads": 442,
+      "likes": 4,
+      "license": "cc-by-nc-4.0",
+      "size_categories": [
+        "size_categories:n<1K"
+      ],
+      "files_count": 65,
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "images/1001/A1_anterior_cerebral_artery.jpg",
+        "images/1001/INO.jpg",
+        "images/1001/M1_middle_cerebral_artery.jpg",
+        "images/1001/RAPD.jpg",
+        "images/1001/brain_blood_supply.jpg",
+        "images/1001/circle_of_willis_bottom_view_of_brain.jpg"
+      ],
+      "error": null
+    },
+    {
+      "repo_id": "GEM/cochrane-simplification",
+      "api_url": "https://huggingface.co/api/datasets/GEM/cochrane-simplification",
+      "reachable": true,
+      "status_code": 200,
+      "gated": false,
+      "private": false,
+      "disabled": false,
+      "downloads": 724,
+      "likes": 7,
+      "license": [
+        "cc-by-4.0"
+      ],
+      "size_categories": [],
+      "files_count": 8,
+      "sample_files": [
+        ".gitattributes",
+        "README.md",
+        "cochrane-simplification.json",
+        "cochrane-simplification.md",
+        "cochrane-simplification.py",
+        "test.json",
+        "train.json",
+        "validation.json"
+      ],
+      "error": null
+    }
+  ],
+  "huggingface_models": [
+    {
+      "repo_id": "google/flan-t5-small",
+      "api_url": "https://huggingface.co/api/models/google/flan-t5-small",
+      "reachable": true,
+      "status_code": 200,
+      "pipeline_tag": null,
+      "gated": false,
+      "private": false,
+      "downloads": 212889,
+      "license": "apache-2.0",
+      "safetensors_total_params": 76961152,
+      "files_count": 12,
+      "error": null
+    },
+    {
+      "repo_id": "google/flan-t5-base",
+      "api_url": "https://huggingface.co/api/models/google/flan-t5-base",
+      "reachable": true,
+      "status_code": 200,
+      "pipeline_tag": null,
+      "gated": false,
+      "private": false,
+      "downloads": 770048,
+      "license": "apache-2.0",
+      "safetensors_total_params": 247577856,
+      "files_count": 12,
+      "error": null
+    },
+    {
+      "repo_id": "cross-encoder/nli-deberta-v3-small",
+      "api_url": "https://huggingface.co/api/models/cross-encoder/nli-deberta-v3-small",
+      "reachable": true,
+      "status_code": 200,
+      "pipeline_tag": "zero-shot-classification",
+      "gated": false,
+      "private": false,
+      "downloads": 332873,
+      "license": "apache-2.0",
+      "safetensors_total_params": 141897731,
+      "files_count": 20,
+      "error": null
+    },
+    {
+      "repo_id": "MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+      "api_url": "https://huggingface.co/api/models/MoritzLaurer/DeBERTa-v3-small-mnli-fever-docnli-ling-2c",
+      "reachable": true,
+      "status_code": 200,
+      "pipeline_tag": "text-classification",
+      "gated": false,
+      "private": false,
+      "downloads": 209,
+      "license": null,
+      "safetensors_total_params": 141896962,
+      "files_count": 9,
+      "error": null
+    }
+  ],
+  "pypi_packages": [
+    {
+      "package": "radgraph",
+      "api_url": "https://pypi.org/pypi/radgraph/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "0.1.18",
+      "requires_python": ">=3.8",
+      "license": "MIT",
+      "yanked": false,
+      "transformers_constraints": [
+        "transformers>=4.39.0"
+      ],
+      "torch_constraints": [
+        "torch>=2.1.0"
+      ],
+      "notable_constraints": [
+        "appdirs",
+        "filelock"
+      ],
+      "requires_dist_count": 9,
+      "requires_dist": [
+        "torch>=2.1.0",
+        "transformers>=4.39.0",
+        "appdirs",
+        "jsonpickle",
+        "filelock",
+        "h5py",
+        "nltk",
+        "dotmap",
+        "pytest"
+      ],
+      "error": null
+    },
+    {
+      "package": "peft",
+      "api_url": "https://pypi.org/pypi/peft/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "0.22.0",
+      "requires_python": ">=3.11.0",
+      "license": "Apache",
+      "yanked": false,
+      "transformers_constraints": [
+        "transformers"
+      ],
+      "torch_constraints": [
+        "torch>=1.13.0",
+        "torchvision; extra == \"test\""
+      ],
+      "notable_constraints": [
+        "protobuf; extra == \"test\""
+      ],
+      "requires_dist_count": 42,
+      "requires_dist": [
+        "numpy>=1.17",
+        "packaging>=20.0",
+        "psutil",
+        "pyyaml",
+        "torch>=1.13.0",
+        "transformers",
+        "tqdm",
+        "accelerate>=0.21.0",
+        "safetensors",
+        "huggingface_hub>=0.25.0",
+        "black; extra == \"quality\"",
+        "hf-doc-builder; extra == \"quality\"",
+        "ruff==0.16.4; extra == \"quality\"",
+        "griffe; extra == \"quality\"",
+        "black; extra == \"docs-specific\"",
+        "requests; extra == \"docs-specific\"",
+        "hf-doc-builder; extra == \"docs-specific\"",
+        "black; extra == \"dev\"",
+        "hf-doc-builder; extra == \"dev\"",
+        "ruff==0.16.4; extra == \"dev\"",
+        "griffe; extra == \"dev\"",
+        "black; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "hf-doc-builder; extra == \"dev\"",
+        "black; extra == \"test\""
+      ],
+      "error": null
+    },
+    {
+      "package": "accelerate",
+      "api_url": "https://pypi.org/pypi/accelerate/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "1.16.0",
+      "requires_python": ">=3.11.0",
+      "license": "Apache",
+      "yanked": false,
+      "transformers_constraints": [
+        "transformers; extra == \"test-dev\"",
+        "transformers; extra == \"testing\"",
+        "transformers; extra == \"dev\""
+      ],
+      "torch_constraints": [
+        "torch>=2.6.0",
+        "torchdata>=0.8.0; extra == \"test-dev\"",
+        "torchdata>=0.8.0; extra == \"testing\"",
+        "torchao; extra == \"test-fp8\"",
+        "torchdata>=0.8.0; extra == \"dev\""
+      ],
+      "notable_constraints": [],
+      "requires_dist_count": 68,
+      "requires_dist": [
+        "numpy>=1.17",
+        "packaging>=20.0",
+        "psutil",
+        "pyyaml",
+        "torch>=2.6.0",
+        "huggingface_hub>=0.21.0",
+        "safetensors>=0.4.3",
+        "ruff==0.13.1; extra == \"quality\"",
+        "pytest>=7.2.0; extra == \"test-prod\"",
+        "pytest-xdist; extra == \"test-prod\"",
+        "pytest-subtests; extra == \"test-prod\"",
+        "parameterized; extra == \"test-prod\"",
+        "pytest-order; extra == \"test-prod\"",
+        "datasets; extra == \"test-dev\"",
+        "diffusers; extra == \"test-dev\"",
+        "evaluate; extra == \"test-dev\"",
+        "peft; extra == \"test-dev\"",
+        "torchdata>=0.8.0; extra == \"test-dev\"",
+        "transformers; extra == \"test-dev\"",
+        "scipy; extra == \"test-dev\"",
+        "scikit-learn; extra == \"test-dev\"",
+        "tqdm; extra == \"test-dev\"",
+        "bitsandbytes; extra == \"test-dev\"",
+        "timm; extra == \"test-dev\"",
+        "pytest>=7.2.0; extra == \"testing\""
+      ],
+      "error": null
+    },
+    {
+      "package": "datasets",
+      "api_url": "https://pypi.org/pypi/datasets/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "5.2.0",
+      "requires_python": ">=3.10.0",
+      "license": "Apache 2.0",
+      "yanked": false,
+      "transformers_constraints": [
+        "transformers>=4.42.0; extra == \"dev\"",
+        "transformers; extra == \"dev\"",
+        "transformers>=4.42.0; extra == \"tests\"",
+        "transformers>=4.42.0; extra == \"tests-numpy2\"",
+        "transformers==4.30.1; extra == \"benchmarks\"",
+        "transformers; extra == \"docs\""
+      ],
+      "torch_constraints": [
+        "torchcodec>=0.6.0; extra == \"audio\"",
+        "torch>=2.8.0; extra == \"audio\"",
+        "torch; extra == \"torch\"",
+        "torch>=2.8.0; extra == \"dev\"",
+        "torchdata; extra == \"dev\"",
+        "torchcodec>=0.7.0; python_version < \"3.14\" and extra == \"dev\"",
+        "torch; extra == \"dev\"",
+        "torch>=2.8.0; extra == \"tests\"",
+        "torchdata; extra == \"tests\"",
+        "torchcodec>=0.7.0; python_version < \"3.14\" and extra == \"tests\"",
+        "torch>=2.8.0; extra == \"tests-numpy2\"",
+        "torchdata; extra == \"tests-numpy2\"",
+        "torchcodec>=0.7.0; python_version < \"3.14\" and extra == \"tests-numpy2\"",
+        "torch==2.0.1; extra == \"benchmarks\"",
+        "torch; extra == \"docs\""
+      ],
+      "notable_constraints": [
+        "filelock",
+        "protobuf<4.0.0; python_version < \"3.14\" and extra == \"dev\"",
+        "protobuf<4.0.0; python_version < \"3.14\" and extra == \"tests\"",
+        "protobuf<4.0.0; python_version < \"3.14\" and extra == \"tests-numpy2\""
+      ],
+      "requires_dist_count": 151,
+      "requires_dist": [
+        "filelock",
+        "numpy>=1.17",
+        "pyarrow>=24.0.0",
+        "dill<0.4.2,>=0.3.0",
+        "pandas",
+        "tqdm>=4.66.3",
+        "xxhash",
+        "multiprocess<0.70.20",
+        "fsspec<=2026.9.0,>=2023.1.0",
+        "huggingface-hub<3.0,>=1.31.0",
+        "packaging",
+        "pyyaml>=5.1",
+        "torchcodec>=0.6.0; extra == \"audio\"",
+        "torch>=2.8.0; extra == \"audio\"",
+        "Pillow>=9.4.0; extra == \"vision\"",
+        "trimesh>=4.10.0; extra == \"mesh\"",
+        "tensorflow>=2.6.0; extra == \"tensorflow\"",
+        "tensorflow>=2.6.0; extra == \"tensorflow-gpu\"",
+        "torch; extra == \"torch\"",
+        "jax>=0.3.14; extra == \"jax\"",
+        "jaxlib>=0.3.14; extra == \"jax\"",
+        "biopython>=1.80; extra == \"dev\"",
+        "numba>=0.56.4; python_version < \"3.14\" and extra == \"dev\"",
+        "absl-py; extra == \"dev\"",
+        "decorator; extra == \"dev\""
+      ],
+      "error": null
+    },
+    {
+      "package": "sentencepiece",
+      "api_url": "https://pypi.org/pypi/sentencepiece/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "0.2.3",
+      "requires_python": ">=3.10",
+      "license": null,
+      "yanked": false,
+      "transformers_constraints": [],
+      "torch_constraints": [],
+      "notable_constraints": [
+        "protobuf; extra == \"protobuf\"",
+        "protobuf; extra == \"test\""
+      ],
+      "requires_dist_count": 5,
+      "requires_dist": [
+        "numpy; extra == \"numpy\"",
+        "protobuf; extra == \"protobuf\"",
+        "pytest; extra == \"test\"",
+        "numpy; extra == \"test\"",
+        "protobuf; extra == \"test\""
+      ],
+      "error": null
+    },
+    {
+      "package": "textstat",
+      "api_url": "https://pypi.org/pypi/textstat/json",
+      "reachable": true,
+      "status_code": 200,
+      "latest_version": "0.7.13",
+      "requires_python": ">=3.6",
+      "license": "MIT",
+      "yanked": false,
+      "transformers_constraints": [],
+      "torch_constraints": [],
+      "notable_constraints": [],
+      "requires_dist_count": 3,
+      "requires_dist": [
+        "pyphen",
+        "nltk",
+        "setuptools"
+      ],
+      "error": null
+    }
+  ]
+}
