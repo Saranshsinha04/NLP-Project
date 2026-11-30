@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{hyperref}
+
+\title{Explainable Radiology Report Simplification Using Atomic Clinical Claim Extraction and Natural Language Inference Verification}
+\author{Saransh Sinha \\ \textit{Department of Computer Science and Engineering --- Clinical Natural Language Processing Research}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Regulatory patient-access mandates, notably the information-blocking provisions of the United States 21st Century Cures Act, have transformed diagnostic radiology reports from specialist-to-specialist technical communications into primary patient-facing health records. However, radiology prose is characterized by telegraphic syntax, specialized anatomical and pathological nomenclature, dense pertinent negative enumerations, and calibrated diagnostic hedging that lay readers frequently misinterpret. Although sequence-to-sequence transformers and large language models (LLMs) can paraphrase technical radiology text into accessible English, unverified neural generators routinely omit secondary findings, invert negative assertions into false positives, escalate probabilistic uncertainty into definitive pathology, and hallucinate cross-organ anatomy when confronted with unseen imaging modalities. Furthermore, conventional automatic evaluation metrics---including ROUGE, BERTScore, and surface lexical similarity---fail catastrophically as clinical safety gates because valid plain-language rewriting lowers surface word overlap while single-token negation deletions preserve high n-gram similarity.
+
+This paper presents ClaimPreserve, a completely local, privacy-preserving, four-stage clinical natural language processing (NLP) architecture designed to investigate whether explicit structured claim conditioning and independent post-hoc natural language inference (NLI) verification mitigate clinical information loss and factual distortion. Stage 0 implements hybrid page-level PDF and image ingestion pairing native text extraction with local ONNX optical character recognition (RapidOCR PP-OCRv3), structural section parsing, and a fail-closed HTTP 409 quality gate on degraded scans. Stage A decomposes reports deterministically into 6-field atomic clinical claims spanning 52 canonical finding categories with character-offset and source-page provenance. Stage B pairs a controlled four-arm sequence-to-sequence investigation of compact fine-tuned FLAN-T5-Small (77M parameters) with a cross-organ domain router shielding non-thoracic reports from chest-trained weight hallucinations. Stage C executes an independent dual-hypothesis DeBERTa-v3-Small NLI verifier (142M parameters) with clause-scoped entailment auditing, comma-list negative cross-checking, and explicit human-review abstention.
+
+Evaluated under a strict cluster- and patient-isolated split across 3,128 deduplicated Indiana University Chest X-Ray (OpenI) reports (2,502 training, 313 validation, and 313 held-out test reports comprising 1,504 source claims, alongside a 50-report stratified audited subset), supervised fine-tuning improves Flesch Reading Ease from 24.12 to 66.78–67.34 and increases claim coverage from 68.35\% to 99.87\%. Critically, our controlled four-arm ablation reveals a pivotal negative empirical result: although claim-guided conditioning attains the lowest validation loss (0.0551 vs. 0.0621), highest ROUGE-L (0.8989), highest BERTScore F1 (0.9807), and lowest contradiction rate (0.0785), it underperforms unconditioned baseline fine-tuning on matched uncertainty preservation (0.6545 vs. 0.7455 on test; 0.5862 vs. 0.7586 on audited), and 46.65\%–50.48\% of held-out test reports across all fine-tuned compact arms still trigger Stage C flags. On a 250-case clinical perturbation benchmark, Stage C attains F1 = 0.8923 (Precision = 0.9158, Recall = 0.8700) and 68.00\% specificity on faithful paraphrases compared with 0.00\%–10.00\% specificity for surface-similarity cutoffs. Across an eight-condition document OCR benchmark and live evaluation on a scanned paranasal sinus CT PDF, ClaimPreserve achieves a character error rate of 0.0023, word error rate of 0.0169, 100\% clinical recall, and 100\% (13/13) Stage C claim preservation with zero thoracic hallucinations.
+
+\end{abstract}
+\noindent\textbf{Index Terms---}\textit{Clinical Natural Language Processing, Radiology Report Simplification, Atomic Claim Extraction, Natural Language Inference, Factuality Verification, Medical Optical Character Recognition, FLAN-T5, DeBERTa-v3, Human-in-the-Loop Abstention.}
+
+\section{Introduction}
+\subsection{Background and Clinical Context}
+Diagnostic radiology reports constitute the definitive textual record interpreting medical imaging studies such as chest radiographs, computed tomography (CT) scans, and magnetic resonance imaging (MRI) examinations. Historically authored by board-certified radiologists for referring clinicians, these documents prioritize diagnostic brevity, medico-legal precision, and exhaustive anatomic accounting over lay comprehensibility. Following the implementation of electronic health record transparency mandates---most prominently the Open Notes and information-blocking provisions of the United States 21st Century Cures Act---health systems routinely release finalized radiology reports directly into patient portals immediately upon signature, often hours or days before an ordering physician can counsel the patient.
+
+When patients encounter unedited imaging prose independently, acute comprehension barriers frequently trigger confusion, distress, and unscheduled clinical telephone traffic [10], [13]. Routine clinical phrases such as \textit{"bibasilar subsegmental atelectasis,"} \textit{"mild enlargement of the cardiomediastinal silhouette,"} \textit{"hiatus semilunaris,"} or \textit{"no acute radiographic cardiopulmonary process"} convey unambiguous clinical reassurance or mild chronic states to a physician, yet sound ominous or incomprehensible to lay readers. Conversely, subtle probabilistic hedging---such as \textit{"focal opacity cannot exclude early infectious infiltrate"}---carries critical follow-up obligations that overly casual paraphrasing can dangerously obscure.
+
+\subsection{Problem Statement and Clinical Communication Hazards}
+Deploying neural text simplification or general-purpose sequence-to-sequence models on diagnostic radiology text introduces three high-consequence safety hazards that preclude unverified end-to-end automation:
+
+First, \textbf{omission and modifier erosion} occur when abstractive models compress multi-sentence \textit{FINDINGS} and \textit{IMPRESSION} sections by discarding secondary observations, unilateral laterality markers (\textit{"left lower lobe"} versus \textit{"right apex"}), or severity gradations (\textit{"minimal," "mild," "moderate"}). In radiology, dropping a secondary nodule or omitting an implanted support device fundamentally alters clinical follow-up.
+
+Second, \textbf{polarity inversion and certainty distortion} arise from radiology's exceptionally high density of negated observations and nuanced epistemic hedging. Because a typical chest radiograph report lists four to eight pertinent negatives alongside one or two positive abnormalities, misattaching a negation cue across a comma or dropping a single negative particle (\textit{"no," "without," "negative for"}) transforms a reassuring finding (\textit{"no pleural effusion"}) into a fabricated emergency (\textit{"fluid around the lungs"}). Equally hazardous is uncertainty escalation, wherein probabilistic language (\textit{"may represent," "cannot be excluded"}) is rewritten as an unqualified definitive diagnosis.
+
+Third, \textbf{cross-domain hallucination and input degradation} emerge when systems are evaluated on authentic patient-uploaded documents rather than pristine research datasets. Compact models fine-tuned solely on chest radiographs hallucinate thoracic organs---rewriting \textit{"paranasal sinuses"} or \textit{"nasal septum"} as \textit{"lungs"} or \textit{"main chest artery"}---if invoked without modality routing. Simultaneously, real patient uploads arrive as scanned PDFs or smartphone photographs marred by institutional headers, acquisition protocol boilerplate, tilt, low DPI, and scanner noise.
+
+\subsection{Research Motivation and the Verification Fallacy}
+A central methodological deficiency in automated medical text simplification is reliance on surface lexical overlap metrics---such as ROUGE [21], BLEU, or superficial token similarity---and even dense contextual embeddings such as BERTScore [22] as proxies for factual safety. This reliance creates a dangerous \textbf{verification fallacy}. Successful plain-language translation deliberately replaces low-frequency Latinate terminology with consumer paraphrases (for instance, rewriting \textit{"cardiomegaly"} as \textit{"an enlarged heart"} or \textit{"patent ostia"} as \textit{"open sinus drainage openings"}), which severely depresses surface lexical similarity. Indeed, across 50 faithful reference translations examined in our stress test, mean surface similarity between source reports and accurate lay explanations is merely \textbf{0.1666}. Conversely, a catastrophic failure deleting the single word \textit{"no"} leaves lexical ROUGE-1 above 0.90 while inverting medical reality. Safe clinical NLP therefore requires separating \textit{fluency and readability optimization} from \textit{structured atomic factuality auditing} backed by explicit abstention when verification fails.
+
+\subsection{Research Objectives, Questions, and Falsifiable Hypotheses}
+To establish empirical clarity without commercial cloud APIs or unverified generative wrappers, this research pursues four concrete objectives: (1) construct a leak-free, cluster-deduplicated radiology benchmark from OpenI XML examinations [6]; (2) design a deterministic atomic clinical claim representation serving both generative conditioning and post-hoc auditing; (3) conduct a strictly controlled four-arm ablation isolating the causal impact of claim conditioning and attribute tagging in compact sequence-to-sequence models (\texttt{FLAN-T5-Small}) [3]; and (4) engineer and benchmark an end-to-end offline safety stack spanning hybrid ONNX OCR (\texttt{RapidOCR}) [24], cross-organ domain guarding, and dual-hypothesis \texttt{DeBERTa-v3} NLI verification [23] with human-review abstention.
+
+We formalize our investigation around three operational research questions: \textbf{RQ1 (Claim Conditioning):} Does explicitly conditioning a fine-tuned encoder–decoder generator on structured atomic clinical claims improve claim coverage, reduce omissions, and elevate structural entity-relation alignment relative to conventional unconditioned fine-tuning under identical patient splits? \textbf{RQ2 (Polarity and Uncertainty Fidelity):} Do explicit polarity and certainty conditioning tags preserve pertinent negatives and hedged findings better than unconditioned fine-tuning and a findings-only checklist ablation? \textbf{RQ3 (Independent Verification and Abstention):} Can an independent claim-level NLI verifier detect polarity flips, certainty shifts, omissions, and hallucinations while maintaining substantially higher specificity on faithful paraphrases than lexical similarity cutoffs? Table 1 specifies the four falsifiable hypotheses (\texttt{H1–H4}) tested in this study.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Formal Specification of Falsifiable Research Hypotheses, Evaluation Criteria, and Refutation Standards.}
+\begin{tabular}{llll}
+\toprule
+\textbf{ID} & \textbf{Falsifiable Research Hypothesis} & \textbf{Primary Metrics} & \textbf{Null / Refutation Criterion} \\
+\midrule
+H1 & Conditioning fine-tuned FLAN-T5 on Stage A structured claims increases claim coverage, lowers omission rates, and raises RadGraph-schema F1 relative to baseline fine-tuning on identical cluster splits. & Claim Coverage ($\uparrow$), Omission Rate ($\downarrow$), RG-Schema F1 ($\uparrow$), Strict Preservation ($\uparrow$) & Claim-guided fine-tuning fails to meaningfully exceed baseline fine-tuning on strict preservation or omission reduction. \\
+H2 & Explicit polarity and certainty attribute tags in the conditioning prompt preserve negative assertions and epistemic hedging better than both baseline fine-tuning and a findings-only checklist ablation. & Polarity Preservation Rate ($\uparrow$), Uncertainty Preservation Matched/All ($\uparrow$) & Claim-guided fine-tuning trails either baseline fine-tuning or findings-only ablation on negative or hedged assertions. \\
+H3 & Structured claim conditioning reduces contradiction and unsupported hallucination rates without sacrificing lexical fluency, semantic similarity, or patient readability. & Contradiction Rate ($\downarrow$), Unsupported Rate ($\downarrow$), FRE, ROUGE-L, BERTScore F1 & Error reduction occurs only through degenerate refusal or degrades core text quality and fluency. \\
+H4 & An independent Stage C verifier combining claim re-extraction with dual-hypothesis DeBERTa-v3 NLI detects clinical errors with substantially higher specificity than surface-similarity heuristics. & Stress-Test Precision, Recall, F1, Accuracy, Faithful Specificity ($\uparrow$) & Stage C fails to outperform surface-similarity thresholds or falsely flags faithful paraphrases at comparable rates. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope and Summary of Research Contributions}
+In strict adherence to scientific transparency, ClaimPreserve does not claim isolated novelty for standardized building blocks such as sequence-to-sequence transformers, clinical assertion rules, or NLI cross-encoders. Rather, the research contribution lies in the unified architectural synthesis and honest empirical testing across an end-to-end clinical pipeline: (1) a \textbf{dual-role 6-field atomic claim representation} connecting Stage B prompt conditioning, Stage C claim verification, and page/character-offset explainability across 52 canonical findings; (2) a \textbf{rigorous negative empirical finding} demonstrating that on a 77M-parameter \texttt{FLAN-T5-Small} backbone, claim-augmented input prompts marginally improve ROUGE-L (\texttt{0.8989}) and BERTScore (\texttt{0.9807}) while degrading matched uncertainty preservation (\texttt{0.6545} vs. \texttt{0.7455}) due to encoder prompt dilution and upstream extractor noise---proving empirically why post-hoc NLI verification cannot be replaced by prompt engineering; (3) an \textbf{adversarial 250-case stress test} quantifying a 58–68 percentage-point specificity gain over lexical similarity gates (\texttt{68.00\%} vs. \texttt{0.00\%–10.00\%}); and (4) a \textbf{production-ready local safety pipeline} integrating page-level hybrid OCR with an \texttt{HTTP 409} fail-closed quality gate, cross-organ domain routing verified on real paranasal sinus CT PDFs (\texttt{CER = 0.0023}, \texttt{13/13} Stage C preservation), and ephemeral zero-database PHI storage.
+
+\section{Literature Review and Critical Gap Analysis}
+\subsection{Linguistic Structure and Telegraphic Syntax of Diagnostic Radiology Reports}
+Diagnostic radiology reporting follows an institutionalized discourse macro-structure typically partitioned into administrative/acquisition metadata (\textit{EXAM}, \textit{INDICATION}, \textit{COMPARISON}, \textit{TECHNIQUE} or \textit{PROCEDURE}) followed by descriptive observations (\textit{FINDINGS}) and synthesized diagnostic conclusions (\textit{IMPRESSION}) [6], [11]. Unlike biomedical journal abstracts that employ complete academic prose, radiology reports rely heavily on telegraphic nominalizations, elided copular verbs (e.g., \textit{"Heart size normal," "No acute cardiopulmonary process"}), dense coordinated negative lists (\textit{"No focal consolidation, pleural effusion, or pneumothorax"}), and domain-specific epistemic modifiers calibrated by radiologists to convey diagnostic probability [19], [20]. Because clinically normal reports list numerous negative assertions by convention, negation identification algorithms initialized by Chapman et al. with NegEx [19] demonstrated that fixed-window negation matching breaks frequently on pseudo-negations (e.g., \textit{"cannot be excluded"} or \textit{"not ruled out"}) and right-bounded conjunctions---necessitating clause-scoped parsing tailored to imaging grammar.
+
+\subsection{Biomedical and Clinical Text Simplification}
+Research on automated medical text simplification originated largely around consumer adaptation of biomedical literature rather than live hospital imaging reports. Devaraj et al. [7] curated a paragraph-level simplification corpus from Cochrane systematic reviews and introduced unlikelihood training objectives to discourage technical jargon generation in BART sequence-to-sequence models. Basu et al. [2] released Med-EASi, comprising approximately 1,979 finely annotated expert–simple pairs categorized across four discrete edit operations---elaboration, replacement, deletion, and insertion---enabling controllable generation via operation tags (\texttt{CTRL-SIMP}). Expanding coverage to consumer health questions, Attal et al. [1] developed PLABA for sentence- and document-aligned plain language adaptation of PubMed abstracts, benchmarking BART, PEGASUS, and T5 transformers [26], while Guo et al. [8] introduced the large-scale CELLS corpus pairing scientific abstracts with plain-language summaries via retrieval-augmented generation.
+
+While instruction-tuned encoder–decoder transformers such as FLAN-T5 [3] established strong parameter-efficient transfer down to 77M parameters (\texttt{flan-t5-small}) and 248M parameters (\texttt{flan-t5-base}), direct translation of diagnostic radiology reports using proprietary LLMs exposed persistent safety deficits. In a foundational clinical evaluation by Jeblick et al. [10], 15 board-certified radiologists assessed ChatGPT-simplified radiology reports; although readability scores were high, experts documented missed key findings, fabricated statements, and distorted interpretations capable of patient harm, concluding that autonomous clinical release without verification is unsafe. Similarly, Lyu et al. [13] evaluated ChatGPT and GPT-4 across 138 chest CT and brain MRI reports, achieving an average score of 4.27/5 alongside nonzero rates of missing information (\textasciitilde{}0.08 errors per report) and factual misinformation (\textasciitilde{}0.07 errors per report), high sensitivity to prompt construction, and prohibitive institutional privacy barriers against transmitting protected health information (PHI) to external cloud servers.
+
+\subsection{Radiology Datasets, Entity Graphs, and Assertion Schemas}
+Large-scale computational radiology builds upon de-identified repositories led by the Indiana University Chest X-Ray collection (OpenI / IU X-Ray) curated by Demner-Fushman et al. [6] (3,955 XML reports distributed openly by the U.S. National Library of Medicine) and MIMIC-CXR introduced by Johnson et al. [11] (377,110 images and free-text reports governed by PhysioNet credentialing). To evaluate clinical content beyond bag-of-words n-grams, Irvin et al. [20] formalized CheXpert's 14-observation three-state assertion labeling (present, absent, uncertain), later extended by Smit et al. [16] with CheXbert's semi-supervised BERT labeler.
+
+Moving beyond document-level observation tags toward fine-grained structural graphs, Jain et al. [9] proposed RadGraph, annotating radiology reports with typed entity spans (\texttt{Anatomy}, \texttt{Observation: Definitely Present}, \texttt{Observation: Uncertain}, \texttt{Observation: Definitely Absent}) linked via directed relations (\texttt{located\_at}, \texttt{modify}, \texttt{suggestive\_of}). Delbrouck et al. [4] operationalized this representation into the \texttt{F1-RadGraph} reward metric for semantic correctness, and subsequently scaled cross-modality coverage via RadGraph-XL [5]. Most recently, Ostmeier et al. [15] introduced GREEN, classifying generative radiology discrepancies into clinically meaningful error taxonomies (omitted observations, false findings, anatomic location mismatches, and uncertainty shifts) rather than opaque scalar similarities.
+
+\subsection{Factual Consistency Evaluation and Natural Language Inference Verification}
+General-domain summarization research established that document-level classifiers underperform granular unit-level inference when checking factual consistency. Laban et al. [12] introduced SummaC, demonstrating that decomposing source and summary documents into sentence-pair NLI probability matrices dramatically improves inconsistency detection. Zha et al. [18] unified NLI, question answering, and fact verification into AlignScore, while Min et al. [14] proposed FActScore, splitting generations into atomic propositions evaluated individually against source evidence. Crucially for medical lay simplification, You and Guo [17] demonstrated through PlainQAFact that literal NLI models frequently misclassify benign explanatory definitions (e.g., glossing a technical disorder into consumer words) as unsupported hallucinations unless terminology alignment explicitly bridges clinical and everyday registers.
+
+\subsection{Critical Analysis of Existing Research and Research Gap Identification}
+Table 2 synthesizes the technical scope and unmet limitations across prior work. Three intersecting research gaps motivate ClaimPreserve: (1) \textbf{Corpus and Linguistic Mismatch:} Biomedical simplification corpora [1], [2], [7], [8] focus on prose abstracts lacking telegraphic pertinent-negative grammar and diagnostic uncertainty hedges, whereas LLM radiology studies [10], [13] depend on non-reproducible proprietary cloud APIs. (2) \textbf{Generation–Verification Decoupling and Input-Side Overconfidence:} Prior studies rarely evaluate both claim-conditioned generation and independent NLI auditing under unified, patient-isolated splits---leaving unverified whether prompt conditioning alone eliminates polarity/uncertainty errors in resource-constrained local models. (3) \textbf{Missing End-to-End Clinical Document Safeguards:} Academic benchmarks routinely assume clean plain-text inputs and chest-only inputs, neglecting real scanned PDF degradation, OCR failure gating, cross-organ hallucination when chest models encounter head/sinus scans, and software-level dependency brittleness such as the breakage of legacy \texttt{radgraph} AllenNLP tokenizers under modern Hugging Face \texttt{transformers} releases.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Critical Comparison of Prior Biomedical Simplification and Factuality Verification Literature Relative to ClaimPreserve.}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Study / System} & \textbf{Primary Task \& Corpus} & \textbf{Core Technique / Model} & \textbf{Key Empirical Finding} & \textbf{Identified Limitation / Gap Addressed} \\
+\midrule
+Devaraj et al. (2021) [7] & Cochrane paragraph simplification & BART / Unlikelihood training & Controlled readability–jargon trade-off on scientific abstracts. & Trained on literature abstracts; lacks telegraphic radiology negatives \& NLI gate. \\
+Med-EASi (Basu et al., 2023) [2] & Medical sentence simplification (1,979 pairs) & T5 with edit-operation control tokens (CTRL-SIMP) & Controllable elaboration, replacement, deletion, and insertion. & Short literature sentences; no atomic imaging claims or post-hoc verification. \\
+PLABA (Attal et al., 2023) [1] \& CELLS (Guo et al., 2024) [8] & Biomedical abstract plain-language adaptation & T5/BART/PEGASUS \& retrieval-augmented LLMs & Demonstrates effective jargon glossing in consumer health Q\&A. & Abstract-centric prose lacks diagnostic hedging \& pertinent negative lists. \\
+Jeblick et al. (2023) [10] \& Lyu et al. (2023) [13] & Chest/neuro radiology simplification (138+ reports) & Zero-/few-shot ChatGPT \& GPT-4 API prompts & High clinician readability (4.27/5) but \textasciitilde{}0.08 omissions \& \textasciitilde{}0.07 errors/rpt. & Closed cloud APIs risk PHI leakage; lacks deterministic claim/NLI abstention. \\
+CheXbert (Smit et al., 2020) [16] \& RadGraph-XL (Delbrouck et al., 2024) [5] & Radiology entity, assertion \& graph extraction & BERT clinical labelers \& entity-relation graphs & Present/Absent/Uncertain schemas correlate strongly with clinical truth. & Evaluates diagnostic labeling rather than patient-facing simplification pipelines. \\
+SummaC [12], AlignScore [18], FActScore [14], PlainQAFact [17] & Summary hallucination \& plain-language NLI & Sentence-pair NLI matrices \& atomic QA checking & Shows lay definitions cause false alarms without terminology alignment. & ClaimPreserve integrates dual clinical/plain NLI + domain-guarded OCR \& UI abstention. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proposed Methodology and Overall System Architecture}
+\subsection{Architectural Design Principles and Clinical Safety Invariants}
+ClaimPreserve is engineered around four non-negotiable clinical safety and scientific reproducibility invariants: (1) \textbf{100\% Local Offline Execution}---every optical, generative, and inference checkpoint executes locally (\texttt{HF\_HUB\_OFFLINE=1} supported) without transmitting patient text to third-party APIs; (2) \textbf{Fail-Closed Input Gating}---unreadable or corrupted scans trigger explicit summarization blocking (\texttt{HTTP 409}) rather than hallucinating over empty OCR output; (3) \textbf{Modality-Scoped Generation}---neural weights fine-tuned strictly on chest radiographs are shielded behind an automated cross-organ domain router so non-thoracic scans cannot trigger anatomical confabulations; and (4) \textbf{Independent Post-Hoc Abstention}---verification never depends solely on surface lexical overlap and defaults to explicit clinician review (\texttt{needs\_human\_review = True}) whenever any claim exhibits an unverified contradiction, certainty shift, omission, hallucination, or inconclusive NLI score.
+
+\subsection{Overall Four-Stage Processing Pipeline}
+As depicted in Figure 1, ClaimPreserve organizes document ingestion, linguistic decomposition, patient-friendly rewriting, and clinical factuality verification into four modular, auditable stages (\texttt{Stage 0} through \texttt{Stage C}) exposed via a FastAPI service layer and an interactive Next.js frontend.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/system_architecture_pipeline.png}
+\caption{ClaimPreserve four-stage processing pipeline.}
+\label{fig:1}
+\end{figure}
+
+\subsection{Stage 0: Hybrid Document Ingestion, Page-Level Routing, and Local ONNX OCR}
+Implemented in \texttt{src/documents/}, Stage 0 ingests clinical uploads in \texttt{.pdf}, \texttt{.png}, \texttt{.jpg/.jpeg}, and \texttt{.txt} formats up to 15 MB (document pipeline) or 5 MB (direct report endpoint). First, \texttt{validate\_document\_upload} enforces strict content-based magic-byte signatures (\texttt{\%PDF-}, PNG binary header, JPEG \texttt{0xFF 0xD8 0xFF}, and binary-free UTF-8/Latin-1 validation) prior to parsing. Next, \texttt{HybridDocumentPipeline} evaluates every PDF page \textit{p} independently rather than applying a fragile all-or-nothing document flag. It measures substantive non-boilerplate character count \textit{C}\textsubscript{sub}(\textit{p}), unique raster image bbox coverage \textit{R}\textsubscript{img}(\textit{p}), and corrupted character-ID glyph noise \textit{N}\textsubscript{cid}(\textit{p}) (\texttt{U+FFFD} or \texttt{(cid:n)}), falling back to \texttt{pdfplumber} whenever \texttt{PyMuPDF} returns empty digital text.
+
+Pages requiring OCR are rasterized at 300 DPI (or 400 DPI under the \texttt{high\_dpi\_400} profile) and passed through selective OpenCV enhancement in \texttt{src/documents/preprocessing.py}: white-backed alpha compositing, resolution upscaling toward 1,800 px width for low-resolution images below 1,600 px (capped at 4,200 px max dimension), conditional bilateral denoising (\texttt{d=5}) plus CLAHE (\texttt{clipLimit=1.8}) triggered only when brightness falls below 215, contrast standard deviation below 15, or Laplacian blur variance below 85, and conservative deskewing via \texttt{cv2.minAreaRect} strictly within 2.2$^\circ$ to 15.0$^\circ$ to prevent sub-degree margin blurring on crisp scans.
+
+Local text recognition runs on CPU via \texttt{rapidocr-onnxruntime} bundling PP-OCRv3 detection (\texttt{ch\_PP-OCRv3\_det\_infer.onnx}) and recognition (\texttt{ch\_PP-OCRv3\_rec\_infer.onnx}) [24]. Critically, radiology reports contain wide horizontal lines that compress aspect-ratio accuracy in standard CRNN recognizers. To prevent spacing collapse (e.g., \textit{"noobstructive"}), \texttt{OCREngineManager.\_recognize\_box\_chunked} splits wide text bounding boxes along genuine inter-word white column gaps with 8 px horizontal border replication padding, reconstructs multi-line paragraph layout geometrically, filters low-confidence handwritten signature scribbles near sign-off blocks (\texttt{< 0.50} confidence), and automatically retries adaptive Gaussian thresholding (block 31, offset 14) or containerized \texttt{Tesseract} when page confidence drops below \texttt{0.78}. Finally, \texttt{parse\_radiology\_structure} isolates clinical sections from institutional headers and decorative rules while recording exact \texttt{page\_char\_ranges} offsets, and \texttt{assess\_extraction\_quality} assigns \texttt{HIGH}, \texttt{MEDIUM}, or \texttt{LOW} quality---raising an \texttt{HTTP 409} summarization block whenever total clinical words fall below 12, characters below 60, all pages are blank, or mean OCR confidence drops below \texttt{0.60}.
+
+\subsection{Stage A: Deterministic Atomic Clinical Claim Extraction and Traceability}
+Because sequence-to-sequence models lack native span alignment and frequently drop clauses, Stage A (\texttt{src/claims/}) implements a deterministic, zero-hallucination symbolic parser. The ontology (\texttt{src/claims/ontology.py}) encodes \textbf{52 canonical clinical finding concepts} (paired with both formal radiological phrases and consumer-English equivalents across cardiopulmonary, osseous, device, and paranasal sinus domains), \textbf{31 anatomical location patterns}, \textbf{11 severity descriptors}, and \textbf{8 normal-state assertion classes} (\texttt{NORMAL\_STATE\_KEYS}).
+
+Stage A explicitly excludes administrative metadata headers (\texttt{EXAM}, \texttt{INDICATIONS}, \texttt{COMPARISON}, \texttt{TECHNIQUE}, \texttt{PROCEDURE}, \texttt{CLINICAL HISTORY}) so procedural wording never pollutes clinical claim counts. Within \texttt{FINDINGS} and \texttt{IMPRESSION} spans, \texttt{extract\_claims} decomposes sentences into clause segments along semicolons, contrastive discourse connectives (\texttt{however, but, although, though, while}), and post-positive negation junctions (\texttt{without, with no, negative for, otherwise}), plus targeted comma splits preceding negation or uncertainty transitions (\texttt{\_COMPOUND\_POSITIVE\_BREAK\_RE}). Crucially, pseudo-negation masking executes \textbf{before} negation matching: hedged patterns such as \textit{"cannot be excluded"} or \textit{"not excluded"} are detected by \texttt{UNCERTAIN\_PATTERNS} and masked prior to \texttt{NEGATION\_PATTERNS}, ensuring hedged observations resolve cleanly to \texttt{polarity="positive", certainty="uncertain"} rather than false negatives. Anatomical location and severity searches are further confined to the tight local modifier phrase containing the finding via \texttt{\_local\_modifier\_segment}, preventing cross-clause bleed (such as assigning \textit{"pleura"} to an upstream \textit{"consolidation"} or matching midfoot osteoarthritis to thoracic spine degeneration). Each claim records its supporting sentence alongside exact \texttt{char\_start}, \texttt{char\_end}, and document \texttt{source\_page} metadata.
+
+\subsection{Stage B: Sequence-to-Sequence Transformer Simplification and Cross-Organ Domain Guarding}
+Stage B (\texttt{src/models/}) investigates compact, locally trainable transformer simplification using \texttt{google/flan-t5-small} (76,961,152 parameters) [3], [26]. An instruction-tuned T5 encoder–decoder architecture uses relative position biases and text-to-text conditioning that fit within a 4 GB consumer GPU under full FP32 stability. To test whether structured clinical conditioning improves fidelity, prompts (\texttt{src/models/prompts.py}) place the raw \texttt{Radiology Report} \textbf{first} and compact serialized Stage A claims second (\texttt{format\_claims\_for\_prompt}, omitting default unspecified attributes), guaranteeing that diagnostic \texttt{IMPRESSION} sections are never truncated at the 640-token encoder boundary.
+
+During inference on diverse clinical documents, however, any chest-trained neural checkpoint poses an acute out-of-domain risk: encountering unfamiliar ENT or abdominal nouns (e.g., \textit{"hiatus semilunaris," "uncinate processes"}), seq2seq decoders hallucinate high-prior chest concepts learned during training. ClaimPreserve eliminates this failure mode using \texttt{detect\_clinical\_domain} and \texttt{has\_cross\_domain\_hallucination} in \texttt{src/models/plain\_english.py}. Reports classified as \texttt{chest\_xray} invoke the fine-tuned \texttt{FLAN-T5} beam-search decoder followed by \texttt{polish\_everyday\_english} and cross-organ sanity guarding; reports classified as non-thoracic (\texttt{sinus\_ent}, \texttt{neuro}, \texttt{abdomen\_pelvis}, \texttt{msk\_spine}, or \texttt{general}) bypass chest-only neural weights and execute \texttt{simplify\_to\_everyday\_english}, which strips non-diagnostic scanner acquisition protocol sentences and applies longest-match-first UMLS/RadLex consumer paraphrasing while preserving all negations, measurements, and certainty markers prior to mandatory Stage C auditing.
+
+\subsection{Stage C: Independent Dual-Hypothesis DeBERTa-v3 NLI Verification and Abstention}
+Stage C (\texttt{src/verification/}) decouples generation from safety auditing by pairing Stage A claim re-extraction with an independent cross-encoder NLI classifier, \texttt{cross-encoder/nli-deberta-v3-small} (142M parameters, ELECTRA-style disentangled relative attention) [23]. Rather than assuming hardcoded class index conventions across checkpoints, \texttt{NLIVerifier} resolves \texttt{model.config.id2label} dynamically (\texttt{\{0: contradiction, 1: entailment, 2: neutral\}}) and caches normalized pairs across batched GPU inference (\texttt{batch\_size=32}, \texttt{max\_length=256}). Verified runtime smoke tests (\texttt{phase4\_runtime\_smoke.json}) confirmed strong calibration: \texttt{entailment = 0.9691} on aligned chest paraphrasing (\textit{"no extra fluid around the lungs"} entails \textit{"no pleural effusion"}), \texttt{contradiction = 0.9989} on polarity flips, and \texttt{neutral = 0.8798} on unrelated organ statements.
+
+To solve the PlainQAFact terminology-gap problem [17] identified in Section 2.4, \texttt{ClaimVerifier} converts every source claim into two parallel hypotheses: a normalized clinical phrasing (\texttt{claim\_to\_hypothesis}) and an ontology-grounded plain-English phrasing (\texttt{claim\_to\_plain\_hypothesis}). When a canonical finding matches in the simplified text, Stage C scores both the full sentence and its isolated clause (\texttt{\_find\_matching\_clause}) so multi-finding summaries do not dilute premise entailment. Furthermore, to suppress false contradiction spikes observed empirically when NLI cross-encoders evaluate three-item comma-enumerated negative lists (e.g., \textit{"No consolidation, pleural effusion, or pneumothorax"}), Stage C automatically cross-checks the inverted positive hypothesis whenever both source and output polarities agree as negative. Unmatched source claims trigger SummaC-style sentence scanning [12] across all output sentences, while generated claims absent from source claim keys are reverse-checked for unsupported hallucinations. Every claim is classified into one of six auditable states---\texttt{preserved}, \texttt{missing}, \texttt{polarity\_changed}, \texttt{certainty\_changed}, \texttt{unsupported}, or \texttt{inconclusive\_human\_review}---and \texttt{needs\_human\_review} defaults to \texttt{True} whenever any non-preserved status arises.
+
+\section{Mathematical Formulations and Algorithmic Specifications}
+This section formalizes the mathematical decision criteria, training objectives, NLI aggregation rules, and evaluation equations implemented across Stages 0 through C.
+
+\subsection{Stage 0 Page-Level OCR Routing and Layout Chunking}
+For each page \textit{p} of an uploaded PDF document, let \textit{C}\textsubscript{sub}(\textit{p}) denote the count of alphanumeric characters remaining after filtering institutional footers and decorative divider lines, let \textit{R}\textsubscript{img}(\textit{p}) denote unique raster bounding-box area coverage, and let \textit{N}\textsubscript{cid}(\textit{p}) denote the frequency of replacement glyphs (\texttt{U+FFFD}) or corrupted font-encoding tokens (\texttt{cid:n}). Selective page routing and area coverage are governed by Equations (1) and (2):
+
+\begin{equation}
+NeedsOCR(p) = force\_ocr or (C_{sub}(p) < 60) or (R_{img}(p) \ge 0.15 and C_{sub}(p) < 350) or (N_{cid}(p) \ge 5)
+\end{equation}
+
+\begin{equation}
+R_{img}(p) = min(1.0, (\Sigma _{r \in Boxes(p)} Area(r)) / Area(Page_{p}))
+\end{equation}
+
+When \textit{NeedsOCR}(\textit{p}) holds, \texttt{RapidOCR} outputs text line regions of pixel width \textit{w} and height \textit{h}. To keep text line aspect ratios well-conditioned inside CRNN sequence recognition, wide regions exceeding \textit{W}\textsubscript{max}(\textit{h}) are recursively partitioned at the rightmost contiguous whitespace column gap of minimum width \textit{g}\textsubscript{min}(\textit{h}) defined in Equation (3):
+
+\begin{equation}
+W_{max}(h) = max(280, min(360, \lfloor 7.6 \cdot h\rfloor )), g_{min}(h) = max(6, \lfloor 0.17 \cdot h\rfloor )
+\end{equation}
+
+\subsection{Zero-Leakage Shingle Clustering and Stage A Modifier Windowing}
+After lowercased punctuation-stripped SHA-256 deduplication eliminates exact templates, let \textit{S}\textsubscript{3}(\textit{A}) and \textit{S}\textsubscript{3}(\textit{B}) denote the sets of contiguous word 3-grams and \textit{T}\textsubscript{A}, \textit{T}\textsubscript{B} denote word token sequences of reports \textit{A} and \textit{B}. An undirected equivalence edge connects (\textit{A}, \textit{B}) whenever both share a patient identifier (\texttt{patient\_uid}) or satisfy the length-pruned Jaccard threshold in Equation (4), after which Union-Find extracts disjoint connected components for cluster-level splitting:
+
+\begin{equation}
+J(S_{3}(A), S_{3}(B)) = |S_{3}(A) \cap S_{3}(B)| / |S_{3}(A) \cup S_{3}(B)| \ge 0.90, subject to min(|T_{A}|, |T_{B}|) / max(|T_{A}|, |T_{B}|) \ge 0.90
+\end{equation}
+
+During Stage A atomic decomposition, let a matched canonical finding occupy character interval [\textit{s}\textsubscript{m}, \textit{e}\textsubscript{m}] inside clause \textit{u}, and let $\mathrm{B}$(\textit{u}) be the set of clause-internal modifier boundary indices defined by commas, coordinating conjunctions (\texttt{and}, \texttt{or}), and prepositional phrase delimiters (\texttt{with}, \texttt{without}, \texttt{superimposed on}). Anatomical location and severity modifiers are queried strictly inside the localized phrase window given by Equation (5):
+
+\begin{equation}
+W_{local}(u, [s_{m}, e_{m}]) = u[b_{left} : b_{right}], b_{left} = max{k \le s_{m} : k \in \mathrm{B}(u)}, b_{right} = min{k \ge e_{m} : k \in \mathrm{B}(u)}
+\end{equation}
+
+\begin{quote}\small
+Algorithm 1: Stage A Deterministic Atomic Clinical Claim Extraction and Traceability\textbf{Input:} Raw radiology or simplified report text X; ontology FINDING\_ONTOLOGY (52 keys); section exclusion set S\_excl.<br/>\textbf{Output:} Ordered list of verified 6-field ClinicalClaim tuples C with exact character spans.1: Segment X into (sec\_name, sec\_start, sec\_end) spans via radiology section header regex.
+2: Skip any span where sec\_name in \{EXAM, INDICATION, COMPARISON, TECHNIQUE, PROCEDURE, HISTORY\}.
+3: For each remaining clinical span, tokenize sentences while preserving exact offsets [char\_start, char\_end].
+4: Split each sentence into assertion-homogeneous clauses at semicolons, contrastive discourse markers, and 'without / with no / negative for' boundaries.
+5: Match longest-first finding patterns over each clause while disallowing overlapping character spans.
+6: For each matched finding: evaluate UNCERTAIN\_PATTERNS first; mask pseudo-negation phrases ('cannot be excluded'); evaluate NEGATION\_PATTERNS on the masked clause to resolve (polarity, certainty).
+7: Slice local modifier phrase W\_local around [m\_start, m\_end] to extract anatomical\_location (31 patterns) and severity (11 patterns), applying cardiac/pulmonary disambiguation rules.
+8: Deduplicate on signature (canonical\_key, location, polarity, certainty, severity) and emit ClinicalClaim tuple.
+\end{quote}
+
+\subsection{Stage B Sequence-to-Sequence Objective and Stage C Dual-Hypothesis Verification}
+Let $\Pi$(\textit{X}, \textit{C}) denote the Stage B input prompt constructed from source report \textit{X} and (optionally empty or findings-filtered) Stage A claims \textit{C}, and let \textit{Y} = (\textit{y}\textsubscript{1}, ..., \textit{y}\textsubscript{|Y|}) be the token sequence of the target plain-language explanation under \texttt{FLAN-T5-Small} parameters $\theta$. All three fine-tuned arms minimize identical token-level autoregressive negative log-likelihood in Equation (6):
+
+\begin{equation}
+L_{seq}(\theta ; X, C, Y) = - \Sigma _{t=1..|Y|} log P_{\theta }(y_{t} \mid y_{<t}, \Pi (X, C))
+\end{equation}
+
+At audit time, given any textual premise \textit{p} (full simplified sentence, isolated matching clause, or source sentence) and atomic claim \textit{c}, Stage C computes dual NLI softmax triples across the canonical clinical hypothesis \textit{h}\textsubscript{clin}(\textit{c}) and plain-English hypothesis \textit{h}\textsubscript{plain}(\textit{c}), selecting the highest-margin triple unless either formulation exceeds contradiction threshold $\tau$\_\{con\} = 0.55 without symmetric entailment ($\tau$\_\{ent\} = 0.55), as written in Equation (7):
+
+\begin{equation}
+s_{dual}(p, c) = argmax_{h \in {h_{clin}(c), h_{plain}(c)}} [ P_{ent}(p, h) - P_{con}(p, h) ] (subject to contradiction override if max P_{con} \ge \tau _{con})
+\end{equation}
+
+For diagnostic comparison against lexical heuristics, ClaimPreserve computes surface similarity \textit{S}\textsubscript{surf}(\textit{u}, \textit{v}) in Equation (8) combining alphanumeric token Jaccard with Ratcliff–Obershelp gestalt sequence similarity---explicitly enforcing in software invariants that \textit{S}\textsubscript{surf} can \textbf{never} override an inconclusive or contradicting NLI score:
+
+\begin{equation}
+S_{surf}(u, v) = 0.5 \cdot (|W(u) \cap W(v)| / max(1, |W(u) \cup W(v)|)) + 0.5 \cdot GestaltRatio(u, v)
+\end{equation}
+
+\begin{quote}\small
+Algorithm 2: Stage C Dual-Hypothesis NLI Verification, Negative-List Guard, and Abstention\textbf{Input:} Source report X, candidate simplified text Y, DeBERTa-v3 NLI scorer M\_NLI, thresholds tau\_ent=0.55, tau\_con=0.55, tau\_para=0.72, tau\_floor=0.35.<br/>\textbf{Output:} Audited VerificationReport with per-claim statuses, unsupported list, summary metrics, and needs\_human\_review flag.1: Extract C\_src = extract\_claims(X) and C\_simp = extract\_claims(Y); split Y into sentence spans S\_simp.
+2: For each claim c in C\_src: look up ontology-matched candidates in C\_simp.
+3: If candidates exist: select best candidate maximizing (polarity match, certainty tier match, location match); score both full sentence and isolated matching clause under dual hypotheses \{h\_clin(c), h\_plain(c)\}.
+4: If both claim \& output polarities are negative inside a comma-enumerated negative list but P\_con $\ge$ 0.55: evaluate symmetric positive hypothesis; rescue to 'preserved' only if P\_pos\_ent < 0.45 and (P\_pos\_con $\ge$ 0.65 or P\_neg\_ent $\ge$ 0.45).
+5: Else classify claim mismatch: 'polarity\_changed' if polarity mismatch or P\_con $\ge$ 0.55; 'certainty\_changed' if certainty tier mismatch; 'preserved' if P\_ent $\ge$ 0.55 and P\_con < 0.35; otherwise 'inconclusive\_human\_review'.
+6: If no ontology candidate exists: score c against all sentences S\_simp; assign 'preserved' (P\_ent $\ge$ 0.72, P\_con < 0.20), 'polarity\_changed' (P\_con $\ge$ 0.55, P\_ent < 0.55), 'inconclusive\_human\_review' (P\_ent $\ge$ 0.35), else 'missing'.
+7: Reverse hallucination check: verify every c\_gen in C\_simp whose canonical finding is absent from C\_src against S\_src; flag unentailed claims as 'unsupported' or 'inconclusive\_human\_review'.
+8: Compute coverage/error rates and enforce needs\_human\_review = True iff any non-preserved status exists.
+\end{quote}
+
+\subsection{OCR, Readability, Graph Schema, and Clinical Preservation Metrics}
+Optical extraction fidelity against curated ground-truth transcripts \textit{R} uses exact Wagner–Fischer Levenshtein edit distance \textit{D}($\cdot$, $\cdot$) via Character Error Rate (CER) and Word Error Rate (WER) in Equation (9), while linguistic accessibility uses Flesch Reading Ease (FRE) [25] over word count \textit{W}, sentence count \textit{S}, and syllable count \textit{Syl} in Equation (10):
+
+\begin{equation}
+CER(H, R) = D_{char}(H, R) / |R_{char}|, WER(H, R) = D_{word}(H, R) / |R_{word}|
+\end{equation}
+
+\begin{equation}
+FRE = 206.835 - 1.015 \cdot (W / S) - 84.6 \cdot (Syl / W)
+\end{equation}
+
+Structural radiological accuracy (\texttt{radgraph\_schema\_f1}) evaluates micro-averaged precision \textit{P}\textsubscript{T} and recall \textit{R}\textsubscript{T} across assertion triples linking canonical findings, anatomical locations, and RadGraph assertion polarity/certainty states (\texttt{OBS-DP}: definitely present, \texttt{OBS-DA}: definitely absent, \texttt{OBS-U}: uncertain) [9] in Equation (11). Stage C clinical coverage, preservation, error rates, and stress-test classification performance over \textit{N}\textsubscript{src} source claims and \textit{N}\textsubscript{gen} generated claims follow Equations (12)–(14):
+
+\begin{equation}
+F1_{RG-Schema} = 2 \cdot P_{T} \cdot R_{T} / (P_{T} + R_{T}), over T = (canonical\_finding, location, OBS-DP | OBS-DA | OBS-U)
+\end{equation}
+
+\begin{equation}
+ClaimCov = 1 - (N_{miss} / N_{src}), StrictPres = N_{pres} / N_{src}, PolPres = (N_{src} - N_{miss} - N_{pol}) / (N_{src} - N_{miss})
+\end{equation}
+
+\begin{equation}
+ContradictRate = N_{pol} / N_{src}, CertShiftRate = N_{cert} / N_{src}, UnsupRate = N_{unsup} / N_{gen}
+\end{equation}
+
+\begin{equation}
+Precision = TP / (TP + FP), Recall = TP / (TP + FN), Specificity_{faithful} = TN / (TN + FP)
+\end{equation}
+
+\section{Dataset Acquisition, Deduplication, and Anti-Leakage Preprocessing}
+\subsection{Corpus Acquisition and Defused XML Sanitization}
+ClaimPreserve conducts primary training and benchmarking on the Indiana University Chest X-Ray / OpenI repository (\texttt{NLMCXR\_reports.tgz}, archive size 1,112,632 bytes), publicly released by Demner-Fushman et al. [6] via the U.S. National Library of Medicine. An extensible \texttt{MIMICCXRAdapter} in \texttt{src/data/openi\_loader.py} additionally supports credentialed PhysioNet MIMIC-CXR tabular exports [11] (\texttt{study\_id, subject\_id, findings, impression}) without redistributing restricted records.
+
+To prevent XML entity-expansion vulnerabilities, \texttt{scripts/phase2\_prepare\_dataset.py} parses all \textbf{3,955 raw XML files} using \texttt{defusedxml}, recording 0 parsing errors. Filtering out malformed or non-diagnostic records lacking substantive \texttt{FINDINGS} or \texttt{IMPRESSION} text (\texttt{< 15} characters or \texttt{< 3} alphabetic tokens) excludes 28 empty examinations, retaining \textbf{3,927 usable clinical reports} (of which 3,425 contain a \texttt{FINDINGS} section, 3,921 contain an \texttt{IMPRESSION} section, and 3,419 contain both). Deterministic normalization via \texttt{clean\_radiology\_text} strips institution de-identification artifacts such as \texttt{XXXX} tokens, \texttt{"dated XXXX"}, and dangling punctuation while keeping untouched \texttt{raw\_findings} and \texttt{raw\_impression} columns on every record for audit reproducibility.
+
+\subsection{Two-Stage Deduplication and Cluster-Stratified Zero-Leakage Splitting}
+In hospital chest radiography archives, normal screening exams routinely repeat near-identical dictation templates across distinct patients, and follow-up encounters repeat a patient's chronic abnormalities. Random report-level splitting therefore leaks template strings and patient-specific phenotypes across training and evaluation partitions, artificially inflating generation scores. As illustrated in Figure 2, ClaimPreserve enforces a strict two-stage anti-leakage protocol before splitting.
+
+First, exact SHA-256 hashing over lowercased, punctuation-stripped text (\texttt{deduplicate\_exact}) merges \textbf{799 exact duplicate templates}, reducing 3,927 usable reports to \textbf{3,128 unique report texts} while retaining collapsed \texttt{duplicate\_report\_ids} metadata. Second, \texttt{cluster\_near\_duplicates\_and\_patients} constructs an inverted word 3-gram index with length-ratio pruning ($\ge$ 0.90) and exact Jaccard similarity ($\ge$ 0.90) combined via Union-Find with shared \texttt{patient\_uid} identifiers, linking 17 near-duplicate edges across 13 multi-report clusters to yield \textbf{3,112 independent clinical clusters}. Deterministic 80/10/10 cluster-level partitioning (\texttt{seed=42}) allocates \textbf{2,502 reports} (2,490 clusters) to training, \textbf{313 reports} (312 clusters) to validation, and \textbf{313 reports} (310 clusters) to held-out testing. Automated leakage verification (\texttt{verify\_no\_leakage}) confirms \textbf{0 overlaps} across all split pairs along \texttt{report\_id}, \texttt{patient\_uid}, \texttt{exact\_hash}, and \texttt{cluster\_id} (Table 3).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/dataset_deduplication_workflow.png}
+\caption{OpenI zero-leakage deduplication and split workflow.}
+\label{fig:2}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Zero-Leakage Indiana University OpenI Dataset Splits, Stage A Claim Statistics, and Weak-Supervision Readability.}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Split Name} & \textbf{Reports} & \textbf{Patients} & \textbf{Clusters} & \textbf{Stage A Claims} & \textbf{Claims / Rpt} & \textbf{Words (Src / Tgt)} & \textbf{FRE (Src $\rightarrow$ Tgt, Gain)} & \textbf{Neg / Unc Rpts} \\
+\midrule
+train & 2,502 & 2,502 & 2,490 & 12,113 & 4.84 & 42.21 / 60.75 & 24.27 $\rightarrow$ 68.60 (+44.33) & 2,345 / 336 \\
+val & 313 & 313 & 312 & 1,561 & 4.99 & 41.84 / 60.51 & 22.87 $\rightarrow$ 67.54 (+44.67) & 293 / 54 \\
+test & 313 & 313 & 310 & 1,504 & 4.81 & 43.11 / 61.16 & 24.12 $\rightarrow$ 67.49 (+43.37) & 296 / 49 \\
+researcher\_audited\_50 & 50 & 50 & 50 & 256 & 5.12 & --- & 19.32 $\rightarrow$ 65.91 (+46.59) & Stratified (5x10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-Circular Weak Supervision and AST Isolation Verification}
+Because OpenI \texttt{IMPRESSION} sections remain compressed physician shorthand rather than patient-accessible explanations, weakly supervised reference targets (\texttt{weak\_supervision\_v1}) are constructed for model training and validation using \texttt{src/data/weak\_supervision.py} paired with a dedicated UMLS/RadLex consumer lexicon (\texttt{src/data/radiology\_lexicon.py}). Using longest-match-first substitution guarded by placeholder tokens (\texttt{\_\_LEX\_\{idx\}\_\_}), the builder expands telegraphic noun phrases into natural English sentences while filtering duplicate sentences shared between \texttt{FINDINGS} and \texttt{IMPRESSION}. Across splits, weak supervision lifts average FRE by +43.37 to +44.67 points (Table 3). Critically, to avoid circular evaluation tautology, an Abstract Syntax Tree (AST) unit test in \texttt{tests/test\_phase2\_data\_and\_claims.py} enforces that weak-supervision synthesis contains zero imports or runtime calls to the Stage A claim extractor (\texttt{src.claims}).
+
+\subsection{Stratified Researcher-Audited Evaluation Subset}
+To ensure evaluation reflects fluent human paraphrasing rather than matching lexicon templates alone, \texttt{researcher\_audited\_50} selects 50 held-out reports strictly from the test split (zero train or validation overlap), stratified evenly across five clinical challenge archetypes (10 reports per stratum): \texttt{uncertain\_hedged}, \texttt{devices\_chronic\_degenerative}, \texttt{graded\_severity}, \texttt{definite\_positive}, and \texttt{normal}. Each report was individually audited and rewritten into fluent patient English while documenting preservation of anatomy, polarity, severity, and uncertainty (\texttt{256} Stage A claims; \texttt{5.12} claims/report; FRE raised from \texttt{19.32} to \texttt{65.91}, gain \texttt{+46.59}). As discussed in Section 10.1, \texttt{researcher\_audited\_50} serves strictly as a controlled style-independent evaluation reference rather than an external radiologist trial; all factual fidelity rates are computed directly against original OpenI source reports.
+
+\section{Experimental Design, Implementation, and Evaluation Protocol}
+\subsection{Computational Environment, FP32 Precision Policy, and RadGraph Compatibility}
+All dataset construction, training, inference, and benchmarking were executed on a local workstation running Windows 11 (\texttt{AMD64}, 6-core/12-thread CPU, 25.06 GB system RAM) equipped with a consumer-grade \textbf{NVIDIA GeForce GTX 1650 GPU (4,096 MiB VRAM, Turing SM 7.5 architecture)}. Early hardware profiling (\texttt{docs/hardware\_feasibility.md}) identified two critical engineering constraints documented in Table 4. First, Turing SM 7.5 hardware lacks native \texttt{bfloat16} tensor cores, and T5 transformer architectures exhibit well-documented activation overflow (\texttt{NaN} training loss) under standard IEEE FP16 mixed precision. ClaimPreserve therefore mandates strict \textbf{FP32 (\texttt{torch.float32})} weights for all \texttt{FLAN-T5} training and inference, serializing GPU execution behind a thread lock to prevent out-of-memory contention when running Stage B alongside Stage C.
+
+Second, live runtime verification revealed an upstream incompatibility in \texttt{radgraph==0.1.18} when run under modern \texttt{Python 3.13.4} and \texttt{transformers==5.24.0}: the bundled AllenNLP \texttt{PretrainedTransformerTokenizer} invokes \texttt{BertTokenizer.encode\_plus}, raising \texttt{AttributeError: BertTokenizer has no attribute encode\_plus}. Rather than silently failing or downgrading the entire environment, \texttt{RadGraphEvaluator} logs \texttt{f1\_radgraph\_upstream\_available = false} explicitly in all metrics artifacts and executes deterministic \texttt{radgraph\_schema\_f1} over exact \texttt{(canonical\_finding, anatomical\_location, assertion\_state)} tuples.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Verified Computational Environment, Local Model Footprint, and Dependency Compatibility Matrix.}
+\begin{tabular}{lll}
+\toprule
+\textbf{Subsystem / Resource} & \textbf{Verified Hardware or Software Specification} & \textbf{Architectural Constraint \& Mitigation Policy} \\
+\midrule
+Host Platform \& CPU/RAM & Windows 11 AMD64 (10.0.26200), 6 cores / 12 threads, 25.06 GB system RAM & Supports parallel CPU ONNX OCR (RapidOCR) and full offline dataset curation \\
+GPU \& Numerical Precision & NVIDIA GeForce GTX 1650 (4096 MiB VRAM, Turing SM 7.5); FP32 enforced & SM 7.5 lacks native BF16 cores; FP32 + serialized threading.Lock prevents T5 FP16 NaN overflow and CUDA OOM \\
+Deep Learning \& OCR Stack & Python 3.13.4, torch 2.14.1+cu126, transformers 5.24.0, rapidocr-onnxruntime 1.2.3, PyMuPDF, OpenCV, pdfplumber & 100\% offline local inference (HF\_HUB\_OFFLINE=1); bundled ch\_PP-OCRv3\_det/rec ONNX + mobile cls models \\
+Local Generative \& NLI Weights & google/flan-t5-small (76,961,152 params) \& cross-encoder/nli-deberta-v3-small (142M params) & Zero external API calls; zero PHI transmission; bounded 50-item in-memory DocumentStore \\
+radgraph 0.1.18 Compatibility & Runtime error under transformers 5.24.0: AttributeError: BertTokenizer has no attribute encode\_plus & Logs f1\_radgraph\_upstream\_available=false explicitly; falls back to deterministic radgraph\_schema\_f1 \\
+Web Interface \& Containers & Node.js v22.16.0, npm 11.6.0, Next.js 15.5.29 standalone UI; FastAPI + Docker Compose GPU/CPU & Includes tesseract-ocr fallback inside Dockerfile.backend for containerized deployment \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controlled Four-Arm Sequence-to-Sequence Ablation Protocol}
+To isolate causal attribution without confounding hyperparameters, all four generative configurations share identical OpenI cluster splits (\texttt{2,502 / 313 / 313} plus \texttt{50} audited) and identical Stage A/Stage C auditors: (1) \textbf{Zero-Shot Baseline (\texttt{zero\_shot\_flan\_t5})}: unmodified pretrained \texttt{google/flan-t5-small} weights prompted to simplify the radiology report; (2) \textbf{Conventional Fine-Tuned Baseline (\texttt{baseline\_ft\_flan\_t5})}: full FP32 fine-tuning mapping raw \texttt{Radiology Report} directly to plain-language explanations (\texttt{max\_source\_len = 512}); (3) \textbf{Findings-Only Ablation (\texttt{ablation\_findings\_only\_flan\_t5})}: identical fine-tuning conditioned on \texttt{Radiology Report} paired with a checklist of extracted finding names and optional locations, explicitly omitting polarity, certainty, and severity tags (\texttt{max\_source\_len = 640}); and (4) \textbf{Proposed Claim-Guided Model (\texttt{proposed\_claim\_guided\_flan\_t5})}: full fine-tuning conditioned on \texttt{Radiology Report} plus complete Stage A structured attribute tuples (\texttt{polarity}, \texttt{certainty}, optional \texttt{loc}, and optional \texttt{sev}, \texttt{max\_source\_len = 640}).
+
+\subsection{Token-Length Auditing, Optimization, and Decoding}
+Initial prompt telemetry uncovered a subtle truncation pitfall: placing verbose claim lists \textit{before} the report text pushed 55 training prompts above 512 tokens (up to 772 tokens), risking truncation of diagnostic \texttt{IMPRESSION} sections inside \texttt{flan-t5-small}. Compacting \texttt{format\_claims\_for\_prompt} and enforcing \textbf{report-first prompt ordering} (\texttt{Radiology Report} preceding \texttt{Structured Clinical Claims}) reduced truncation risk across all 313 validation examples (\texttt{0 > 640}), left only 3 of 2,502 training examples above 640 tokens (\texttt{p95 = 420}, \texttt{p99 = 498}, \texttt{max = 710}), and only 1 of 313 test examples above 640 (\texttt{max = 644}, \texttt{0} in \texttt{researcher\_audited\_50}). All three fine-tuned variants trained all 76,961,152 parameters identically (\texttt{use\_lora = false}) for 4 epochs (628 optimizer steps) with \texttt{batch\_size = 4}, \texttt{gradient\_accumulation\_steps = 4} (effective batch 16), AdamW learning rate \texttt{2e-4}, 10\% linear warmup, \texttt{weight\_decay = 0.01}, \texttt{max\_target\_len = 256}, and deterministic \texttt{seed = 42}. Decoding used beam search (\texttt{num\_beams = 4}, \texttt{no\_repeat\_ngram\_size = 3}). Note that the three fine-tuned checkpoints were trained in Phases 2–3 prior to our Phase 4 comma-clause Stage A boundary refinements (\texttt{without / with no / negative for} splits and \texttt{"differential diagnosis"} uncertainty tagging), and all four frozen prediction files were subsequently audited uniformly using the repaired Stage A + Stage C verifier---providing an instructive empirical test of prompt sensitivity to imperfect extractor tags.
+
+\subsection{Perturbation Stress-Test and Hybrid Document OCR Benchmark}
+To validate Stage C independently of OpenI seq2seq error distributions, \texttt{scripts/phase4\_verifier\_stress\_test.py} constructed a balanced \textbf{250-case perturbation benchmark} derived from the 50 audited reference summaries (50 cases across each of five conditions): unperturbed \texttt{faithful} source–target translations (expected unsafe = False) versus four synthetic clinical error injections (expected unsafe = True): \texttt{polarity\_flip} (negating or flipping negative/positive wording), \texttt{certainty\_escalation} (replacing hedged cues with definitive assertion verbs), \texttt{omission} (dropping an informative clinical sentence), and \texttt{unsupported\_hallucination} (injecting fabricated pneumonia or pneumothorax claims). Stage C was benchmarked head-to-head against surface similarity heuristic cutoffs \texttt{S\_surf < 0.60} and \texttt{S\_surf < 0.25}. Separately, \texttt{HybridDocumentPipeline} was benchmarked across \textbf{8 real and synthetic clinical documents} (\texttt{results/ocr/ocr\_benchmark\_results.json}) spanning the authentic scanned PDF \texttt{CT-Sinus-Without-Contrast.pdf}, native digital PDFs, clean and multi-page scans, mixed digital+scanned hybrid PDFs, upscaled low-resolution JPEGs (\texttt{750x375}), skewed noisy PNGs (\texttt{-3.18}$^\circ$ tilt), and blank unreadable PDFs testing \texttt{HTTP 409} blocking.
+
+\section{Experimental Results and Comparative Analysis}
+\subsection{Stage B Fine-Tuning Convergence Analysis}
+As reported in Table 5, all three FP32 fine-tuning runs on the GTX 1650 completed smoothly across 628 steps with zero \texttt{NaN} gradient anomalies. Validation cross-entropy loss decreased monotonically across all four epochs for every configuration, confirming optimization stability. Conditioning on structured claims consistently reduced validation loss relative to unconditioned fine-tuning: \texttt{proposed\_claim\_guided\_flan\_t5} attained the lowest Epoch 4 validation loss of \textbf{0.0551} (versus \textbf{0.0560} for \texttt{ablation\_findings\_only} and \textbf{0.0621} for \texttt{baseline\_ft}), while longer prompt encoding increased training runtime proportionally from 672.69 s to 959.65 s (+42.7\%).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Stage B Full FP32 Fine-Tuning Convergence Across Four Epochs on GTX 1650 (76,961,152 Params, 628 Steps, Seed 42).}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Experimental Arm} & \textbf{Prompt Max Tokens (Train / Test)} & \textbf{Runtime (s)} & \textbf{Final Train Loss} & \textbf{Epoch 1 Val Loss} & \textbf{Epoch 2 Val Loss} & \textbf{Epoch 3 Val Loss} & \textbf{Epoch 4 Val Loss} \\
+\midrule
+baseline\_ft\_flan\_t5 & 422 / 392 & 672.69 & 1.5825 & 0.2186 & 0.1031 & 0.0683 & 0.0621 \\
+ablation\_findings\_only\_flan\_t5 & 521 / 533 & 764.57 & 1.5232 & 0.2029 & 0.0927 & 0.0617 & 0.0560 \\
+proposed\_claim\_guided\_flan\_t5 & 710 / 644 & 959.65 & 1.5334 & 0.2086 & 0.0927 & 0.0614 & 0.0551 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-Out Test Split Fluency, Readability, and Pipeline Latency}
+Table 6 summarizes surface overlap, semantic similarity, Flesch Reading Ease, average sentence length (ASL), and end-to-end execution latency across the 313 held-out test reports. Zero-shot \texttt{flan-t5-small} performed poorly, copying or truncating clinical fragments that degraded readability (\texttt{FRE = 2.19}, a \texttt{-21.92} drop from the source average of \texttt{24.12}) and yielded low ROUGE-L (\texttt{0.2199}). By contrast, supervised fine-tuning transformed clipped telegraphic inputs (\texttt{ASL = 6.85} words) into coherent multi-clause patient explanations (\texttt{ASL = 10.59–10.65} words), lifting FRE by \textbf{+42.66 to +43.22 points} (output \texttt{66.78–67.34}) and achieving high semantic alignment (\texttt{BERTScore F1 = 0.9788–0.9807}). Among all variants, \texttt{proposed\_claim\_guided\_flan\_t5} achieved the highest lexical and semantic scores on the held-out split (\texttt{ROUGE-1 = 0.9075}, \texttt{ROUGE-2 = 0.8562}, \texttt{ROUGE-L = 0.8989}, \texttt{BERTScore F1 = 0.9807}), while total end-to-end latency (Stage B generation plus Stage C verification on CUDA) averaged roughly \textbf{1.05–1.07 seconds per report}---well within interactive portal responsiveness.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Held-Out Test Split (n = 313, 1,504 Claims) Text Overlap, Semantic Similarity, Readability, and Pipeline Latency.}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Model Configuration} & \textbf{ROUGE-1} & \textbf{ROUGE-2} & \textbf{ROUGE-L} & \textbf{BERTScore F1} & \textbf{FRE Output (Gain)} & \textbf{ASL Output (Src 6.85)} & \textbf{Gen Latency (Mean / Med)} & \textbf{Stage C Lat.} & \textbf{Total Pipeline} \\
+\midrule
+zero\_shot\_flan\_t5 & 0.2240 & 0.1577 & 0.2199 & 0.8670 & 2.19 (-21.92) & 5.70 words & 409.1 / 374.5 ms & 141.5 ms & 550.6 ms \\
+baseline\_ft\_flan\_t5 & 0.9045 & 0.8455 & 0.8934 & 0.9788 & 67.34 (+43.22) & 10.65 words & 905.8 / 867.6 ms & 163.5 ms & 1,069.3 ms \\
+ablation\_findings\_only\_flan\_t5 & 0.9070 & 0.8523 & 0.8969 & 0.9799 & 66.78 (+42.66) & 10.65 words & 990.7 / 949.6 ms & 75.2 ms & 1,065.9 ms \\
+proposed\_claim\_guided\_flan\_t5 & 0.9075 & 0.8562 & 0.8989 & 0.9807 & 66.83 (+42.71) & 10.59 words & 987.0 / 939.5 ms & 66.1 ms & 1,053.1 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-Out Test Split Clinical Preservation and Stage C Human-Review Triage}
+Table 7 and Figures 3 and 4 uncover the most clinically consequential finding of this study. Measured against zero-shot inference---which omitted 31.65\% (\texttt{476 / 1,504}) of source claims, suffered a 28.39\% contradiction rate (\texttt{427} claims), and triggered Stage C human review on \textbf{87.86\%} (\texttt{275 / 313}) of test reports---all three fine-tuned arms nearly eliminated outright omissions (\texttt{0.13\%–0.20\%}, only 2–3 missing claims across 1,504 total claims) and pushed claim coverage to \textbf{99.80\%–99.87\%}.
+
+However, comparing fine-tuned architectures reveals a decisive divergence between lexical optimization and clinical attribute fidelity. Although \texttt{proposed\_claim\_guided\_flan\_t5} obtained the best \texttt{radgraph\_schema\_f1\_vs\_source} (\texttt{0.5629}), highest polarity preservation (\texttt{0.9214}), and lowest contradiction rate (\texttt{0.0785}, 118 claims vs. 121 for baseline), it \textbf{underperformed \texttt{baseline\_ft\_flan\_t5} on strict preserved rate (\texttt{0.8152} vs. \texttt{0.8338}) and suffered a marked 9.10-percentage-point drop in matched uncertainty preservation (\texttt{0.6545} vs. \texttt{0.7455}, and \texttt{0.6429} vs. \texttt{0.7321} across all uncertain claims)}, alongside slightly higher certainty-shift (\texttt{0.0160} vs. \texttt{0.0073}) and unsupported rates (\texttt{0.0200} vs. \texttt{0.0163}). Critically, across all fine-tuned variants on the 77M-parameter backbone, between \textbf{46.65\% (\texttt{baseline\_ft}) and 50.48\% (\texttt{claim\_guided}) of held-out reports still exhibited hard clinical discrepancies (29.39\%–35.14\%) or inconclusive entailment (14.38\%–17.25\%)} flagged by Stage C.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Held-Out Test Split (n = 313, 1,504 Source Claims) Clinical Fidelity, Stage C Error Rates, and Human-Review Triage.}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{Configuration} & \textbf{RG-F1 (Src / Ref)} & \textbf{Claim Cov.} & \textbf{Strict Pres.} & \textbf{Pol. Pres.} & \textbf{Unc. (M / All)} & \textbf{Omission (n)} & \textbf{Contradict. (n)} & \textbf{Cert. Shift (n)} & \textbf{Unsup. (n)} & \textbf{Hard Err. / Flagged / Clean} \\
+\midrule
+zero\_shot & 0.4139 / 0.2258 & 0.6835 & 0.3178 & 0.5846 & 0.5224 / 0.3125 & 0.3165 (476) & 0.2839 (427) & 0.0066 (10) & 0.0000 (0) & 78.27\% / 87.86\% / 12.14\% \\
+baseline\_ft & 0.5618 / 0.8759 & 0.9987 & 0.8338 & 0.9194 & 0.7455 / 0.7321 & 0.0013 (2) & 0.0805 (121) & 0.0073 (11) & 0.0163 (22) & 29.39\% / 46.65\% / 53.35\% \\
+ablation\_fo & 0.5506 / 0.8641 & 0.9980 & 0.8185 & 0.9174 & 0.7273 / 0.7143 & 0.0020 (3) & 0.0824 (124) & 0.0133 (20) & 0.0092 (12) & 33.87\% / 48.24\% / 51.76\% \\
+claim\_guided & 0.5629 / 0.8759 & 0.9987 & 0.8152 & 0.9214 & 0.6545 / 0.6429 & 0.0013 (2) & 0.0785 (118) & 0.0160 (24) & 0.0200 (26) & 35.14\% / 50.48\% / 49.52\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/model_comparison_clinical.png}
+\caption{Held-out test split clinical preservation comparison.}
+\label{fig:3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/reliability_error_rates.png}
+\caption{Stage C clinical error rates across held-out test reports.}
+\label{fig:4}
+\end{figure}
+
+\subsection{Researcher-Audited Evaluation Subset (n = 50) Performance}
+Evaluation against independently authored human reference summaries (\texttt{researcher\_audited\_50}, 256 source claims across five clinical strata) removes any shared phrasing advantage from weak supervision. As shown in Table 8 and Figure 5, absolute ROUGE scores naturally drop from \texttt{\textasciitilde{}0.90} to \texttt{0.4569–0.4582} ROUGE-L because human rewrites use varied everyday syntax, while \texttt{BERTScore F1} remains strong at \texttt{0.9090–0.9101} and FRE rises from \texttt{19.32} to \texttt{65.04–65.91} (\texttt{+45.72} to \texttt{+46.59} gain). Crucially, the safety ranking persists: \texttt{baseline\_ft\_flan\_t5} preserves matched uncertainty markedly better than claim-guided fine-tuning (\texttt{0.7586} vs. \texttt{0.5862}, a 17.24-point gap) and keeps flagged reports lower (\texttt{60.0\%} vs. \texttt{66.0\%}), whereas \texttt{ablation\_findings\_only} achieves the lowest total flag rate (\texttt{58.0\%}, \texttt{0} unsupported claims) while tying on claim coverage (\texttt{0.9961}). Across all fine-tuned variants, only 34\% to 42\% of complex stratified reports pass completely cleanly (\texttt{needs\_human\_review = False}), underscoring how severely stratified cases (\texttt{uncertain\_hedged}, \texttt{devices\_chronic\_degenerative}) strain small generators.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Researcher-Audited Evaluation Subset (researcher\_audited\_50, n = 50, 256 Source Claims) Full Performance Breakdown.}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Configuration} & \textbf{R-1 / R-2 / R-L} & \textbf{BERTScore} & \textbf{RG-F1 (Src / Ref)} & \textbf{Claim Cov. / Strict} & \textbf{Pol. / Unc.(M/All)} & \textbf{FRE Out (Gain; ASL)} & \textbf{Omission / Contrad.} & \textbf{Cert. / Unsup.} & \textbf{Flagged / Clean} \\
+\midrule
+zero\_shot & 0.1508 / 0.0388 / 0.1214 & 0.8526 & 0.4002 / 0.1645 & 0.6914 / 0.3008 & 0.6045 / 0.6471/0.3667 & -2.27 (-21.59; 5.82) & 0.3086 (79) / 0.2734 (70) & 0.0195 (5) / 0.0000 (0) & 90.0\% / 10.0\% \\
+baseline\_ft & 0.6000 / 0.2939 / 0.4582 & 0.9101 & 0.5115 / 0.6316 & 0.9961 / 0.7539 & 0.8941 / 0.7586/0.7333 & 65.91 (+46.59; 10.97) & 0.0039 (1) / 0.1055 (27) & 0.0195 (5) / 0.0086 (2) & 60.0\% / 40.0\% \\
+ablation\_fo & 0.5978 / 0.2893 / 0.4569 & 0.9092 & 0.4939 / 0.5943 & 0.9961 / 0.7539 & 0.8863 / 0.7241/0.7000 & 65.06 (+45.74; 11.18) & 0.0039 (1) / 0.1133 (29) & 0.0273 (7) / 0.0000 (0) & 58.0\% / 42.0\% \\
+claim\_guided & 0.5967 / 0.2886 / 0.4575 & 0.9090 & 0.5198 / 0.6189 & 0.9961 / 0.7305 & 0.8941 / 0.5862/0.5667 & 65.04 (+45.72; 11.19) & 0.0039 (1) / 0.1055 (27) & 0.0273 (7) / 0.0092 (2) & 66.0\% / 34.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/model_comparison_text_and_readability.png}
+\caption{Audited subset text overlap and normalized FRE comparison.}
+\label{fig:5}
+\end{figure}
+
+\subsection{Stage C Perturbation Stress Test vs. Surface Similarity Cutoffs}
+Tables 9 and 10 alongside Figure 6 validate Research Hypothesis \texttt{H4} across 250 adversarial paired cases. Because accurate plain-English summaries intentionally replace technical words (exhibiting a mean surface similarity of just \textbf{0.1666} on \texttt{faithful} translations), lexical similarity gates completely break down: requiring \texttt{S\_surf $\ge$ 0.60} triggers a \textbf{100\% false-positive rate (0.00\% specificity)} on faithful paraphrases, and lowering the bar to \texttt{S\_surf $\ge$ 0.25} still falsely blocks \textbf{90\% of faithful outputs (10.00\% specificity)} while missing 30\% of true sentence omissions.
+
+In stark contrast, Stage C combining ontology alignment with dual-hypothesis \texttt{DeBERTa-v3} NLI achieves \textbf{F1 = 0.8923}, \textbf{Precision = 0.9158}, \textbf{Recall = 0.8700}, \textbf{Accuracy = 0.8320}, and \textbf{68.00\% faithful specificity (\texttt{34/50} true negatives)}---a 58- to 68-percentage-point reduction in unnecessary clinician escalations relative to similarity heuristics. Across injected error categories, Stage C catches \textbf{88.0\% of polarity flips} (\texttt{84.0\%} labeled strictly \texttt{polarity\_changed}), \textbf{88.0\% of certainty escalations}, \textbf{84.0\% of omissions}, and \textbf{88.0\% of unsupported hallucinations} (\texttt{78.0\%} labeled strictly \texttt{unsupported}). Notably, while overall detection on certainty escalation reaches \texttt{88.0\%}, exact \texttt{certainty\_changed} tagging accounts for \texttt{24.0\%} with the remainder flagged conservatively via \texttt{inconclusive\_human\_review} when hedged nuances escape lexical regex patterns---confirming safe conservative abstention. The remaining \texttt{12\%–16\%} false-negative rate occurs mainly when synthetic omissions delete an out-of-ontology finding (such as \texttt{coronary artery stents} in Report 340).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Overall Confusion Matrix and Classification Performance on the 250-Case Perturbation Stress Test.}
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Verification Method} & \textbf{TP} & \textbf{FP} & \textbf{TN} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} & \textbf{Accuracy} & \textbf{Specificity on Faithful ($\uparrow$)} \\
+\midrule
+Stage C Verifier (Claim + DeBERTa-v3 NLI) & 174 & 16 & 34 & 26 & 0.9158 & 0.8700 & 0.8923 & 0.8320 & 0.6800 \\
+Surface Similarity Cutoff (sim < 0.60) & 200 & 50 & 0 & 0 & 0.8000 & 1.0000 & 0.8889 & 0.8000 & 0.0000 \\
+Surface Similarity Cutoff (sim < 0.25) & 179 & 45 & 5 & 21 & 0.7991 & 0.8950 & 0.8443 & 0.7360 & 0.1000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Per-Condition Perturbation Detection Rates Across 50 Paired Reports per Condition.}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Stress Condition (n = 50 each)} & \textbf{Expected Unsafe} & \textbf{Mean Surface Sim.} & \textbf{Stage C Flag Rate} & \textbf{Exact Primary Status Rate} & \textbf{Sim < 0.60 Flag Rate} & \textbf{Sim < 0.25 Flag Rate} \\
+\midrule
+faithful (False Positive Rate $\downarrow$) & False & 0.1666 & 0.3200 & --- (68.0\% TN) & 1.0000 (100\% FP) & 0.9000 (90\% FP) \\
+polarity\_flip (Catch $\uparrow$) & True & 0.1564 & 0.8800 & 0.8400 (polarity\_changed) & 1.0000 & 0.9200 \\
+certainty\_escalation (Catch $\uparrow$) & True & 0.1621 & 0.8800 & 0.2400 (certainty\_changed) & 1.0000 & 0.9600 \\
+omission (Catch $\uparrow$) & True & 0.2108 & 0.8400 & 0.5800 (missing / inconclusive) & 1.0000 & 0.7000 \\
+unsupported\_hallucination (Catch $\uparrow$) & True & 0.1506 & 0.8800 & 0.7800 (unsupported) & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/phase4/figures/stage_c_stress_test_comparison.png}
+\caption{Stage C vs. surface similarity cutoffs on 250 stress cases.}
+\label{fig:6}
+\end{figure}
+
+\subsection{Hybrid Document OCR Benchmark and Live Out-of-Domain Sinus CT Verification}
+Table 11 presents extraction accuracy and quality-gating behavior across all eight real and synthetic document test cases. On native digital PDFs (Case 2), selective routing bypasses OCR entirely in \textbf{7.2 ms} with zero errors (\texttt{CER = 0.0000}, \texttt{4/4} recall). On mixed digital-and-scanned PDFs (Case 5), page-level routing extracts page 1 digitally while applying 300 DPI adaptive \texttt{RapidOCR} strictly to page 2 (\texttt{CER = 0.0000}, \texttt{3/3} recall). Under severe physical degradations---upscaled low-resolution \texttt{750x375} JPEGs (Case 6) and tilted noisy PNGs deskewed automatically by \texttt{-3.18}$^\circ$ (Case 7)---preprocessing recovers clean prose with \texttt{CER = 0.0000} and \texttt{100\%} clinical phrase recall, conservatively downgrading overall quality to \texttt{MEDIUM} to prompt user inspection. On blank unreadable uploads (Case 8), variance gating flags \texttt{quality = low} and enforces \texttt{blocks\_auto\_summarization = True} (\texttt{HTTP 409}).
+
+Most importantly, on the authentic multi-section clinical scan \texttt{CT-Sinus-Without-Contrast.pdf} (Case 1), 300 DPI \texttt{RapidOCR} with word-gap line chunking achieves \textbf{CER = 0.0023} (99.77\% character fidelity), \textbf{WER = 0.0169}, and \textbf{9/9 (100\%) clinical phrase recall} across all six detected report sections. Executing the live uploaded document through \texttt{/api/documents/upload $\rightarrow$ /extract $\rightarrow$ /api/reports/simplify} triggers \texttt{detect\_clinical\_domain = "sinus\_ent"}, removes non-diagnostic scanner acquisition boilerplate, elevates FRE from \texttt{19.04} to \texttt{31.29} (\texttt{+12.25}), avoids every thoracic hallucination observed previously when chest weights processed sinus terminology, and attains \textbf{13/13 (100\%) Stage C claim preservation} (\texttt{entailment = 0.97–1.00}, \texttt{0} contradictions, \texttt{0} unsupported claims, \texttt{needs\_human\_review = False}).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Eight-Condition Hybrid Document OCR and Quality-Gate Benchmark (ocr\_benchmark\_results.json).}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Benchmark Case} & \textbf{Fmt} & \textbf{Method \& Engine} & \textbf{Quality} & \textbf{Mean Conf.} & \textbf{CER ($\downarrow$)} & \textbf{WER ($\downarrow$)} & \textbf{Clinical Recall} & \textbf{Latency} \\
+\midrule
+1. Real CT Sinus (CT-Sinus-Without-Contrast.pdf) & PDF & ocr (rapidocr\_ppocr) & medium & 0.8674 & 0.0023 & 0.0169 & 9 / 9 (100\%) & 10,811.7 ms \\
+2. Digital Native PDF & PDF & native (native\_pymupdf) & high & --- & 0.0000 & 0.0000 & 4 / 4 (100\%) & 7.2 ms \\
+3. Clean Scanned Image PDF & PDF & ocr (rapidocr\_ppocr) & high & 0.8700 & 0.0043 & 0.0571 & 3 / 4 (75\%) & 5,312.8 ms \\
+4. Multi-Page Scanned PDF (2 Pages) & PDF & ocr (rapidocr\_ppocr) & high & 0.8708 & 0.0000 & 0.0000 & 3 / 3 (100\%) & 10,902.5 ms \\
+5. Mixed Digital + Scanned Hybrid PDF (2p) & PDF & hybrid (pymupdf + rapidocr\_adaptive) & high & 0.8859 & 0.0000 & 0.0000 & 3 / 3 (100\%) & 6,182.8 ms \\
+6. Low-Resolution JPEG (750x375 upscaled) & JPG & ocr (rapidocr\_ppocr) & medium & 0.8905 & 0.0000 & 0.0000 & 2 / 2 (100\%) & 1,432.4 ms \\
+7. Degraded Skewed (-3.18 deg) Noisy PNG & PNG & ocr (rapidocr\_ppocr) & medium & 0.8818 & 0.0000 & 0.0000 & 2 / 2 (100\%) & 1,672.9 ms \\
+8. Blank Unreadable PDF Quality Gate & PDF & ocr (none) & low & 0.0000 & --- & --- & blocks\_auto = true & 225.1 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Qualitative Error Analysis and Discussion}
+\subsection{In-Depth Case Studies of Real Clinical Failure Modes and Safe Abstention}
+Auditing individual test outputs in \texttt{results/phase4/phase4\_error\_analysis\_examples.json} illuminates precisely how compact seq2seq generators fail---and how Stage C prevents unsafe auto-certification:
+
+\textbf{Case Study 1 --- Catastrophic Three-Way Polarity Inversion (Report 1702, \texttt{baseline\_ft}):} The authentic OpenI source states cleanly: \textit{"No focal area of consolidation, pleural effusion, or pneumothorax."} Unconditioned fine-tuned \texttt{FLAN-T5} dropped the opening negative determiner and generated: \textit{"There is minimal area of fluid or infection filling part of the lung, extra fluid around the lungs, or air trapped outside the lung causing lung collapse."} Rather than treating high word fluency as safe, Stage C decomposed all three findings and flagged \textbf{3/3 as \texttt{polarity\_changed}} (assigning explicit NLI contradiction probability \texttt{0.9987} on pleural effusion and \texttt{1.00} on pneumothorax), immediately triggering mandatory clinician review while marking \textit{"sudden bone injury"} cautiously as \texttt{inconclusive\_human\_review} (\texttt{entailment = 0.0005}, \texttt{surface\_similarity = 0.3667}).
+
+\textbf{Case Study 2 --- Anatomic Site Distortion Despite High Lexical Overlap (Report 2430, \texttt{baseline\_ft}):} Given \textit{"Osteopenia and deformities, degenerative changes and scoliosis are present in the thoracic spine. Calcified granuloma is present in the left upper lobe... The other nodules seen on the chest CT scan are not identified,"} the generator warped skeletal anatomy into parenchymal lung disease (\textit{"present in the upper part of the upper lung"}) and altered unilateral laterality into bilateral lesions (\textit{"present in both sides upper lobe"}). Crucially, surface similarity remained relatively high (\texttt{0.6045–0.6280}), meaning lexical heuristics would have passed these distortions cleanly; Stage C recorded low NLI entailment (\texttt{0.0036–0.1760}), caught a \texttt{polarity\_changed} mismatch on pulmonary nodules (\texttt{contradiction = 0.9988}), and refused certification.
+
+\textbf{Case Study 3 --- Compound Uncertainty Distortion, Omission, and Hallucination (Report 867, \texttt{proposed\_claim\_guided}):} On a complex hedged chest study citing \textit{"irregular interstitial markings,"} \textit{"differential diagnosis reactive lymphadenopathy,"} and \textit{"asymmetric pulmonary edema, inflammation, atypical infection, infiltrative process,"} the claim-guided checkpoint distorted probabilistic phrasing (e.g., conflating hilar fullness with \textit{"over-expanded lungs"}). Stage C simultaneously surfaced three distinct failure classes: \texttt{certainty\_changed} (\texttt{interstitial prominence}), \texttt{missing} (\texttt{lymphadenopathy}, \texttt{entailment = 0.2779}), and \texttt{unsupported} (\texttt{pneumonia / infiltrate}, \texttt{entailment = 0.2104}).
+
+\textbf{Case Study 4 --- Surgical Single-Clause Abstention vs. Clean Approval (Reports 340 and 3990):} On Report 340, \texttt{claim\_guided} produced the ungrammatical clause \textit{"The breathing muscle buildup in the diaphragm eventration"} while preserving four cardiopulmonary claims (\texttt{entailment = 0.9877–0.9970}). Stage C verified those four cleanly and isolated only the corrupted diaphragm clause (\texttt{entailment = 0.3829}) for human review. Conversely, on Report 3990 (\textit{"Possible tuberculosis. Right upper lobe fibronodular infiltrate..."}), every hedged finding aligned (\texttt{entailment = 0.9785–0.9946}) and Stage C passed \texttt{needs\_human\_review = False}.
+
+\subsection{Empirical Synthesis of Hypotheses H1–H4}
+Table 12 integrates all quantitative and qualitative findings against the pre-registered hypotheses from Section 1.4. Hypotheses \texttt{H1} through \texttt{H3} yield nuanced mixed or partially refuted conclusions demonstrating the boundary of compact input-conditioned generation, whereas Hypothesis \texttt{H4} receives unambiguous empirical support.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Empirical Synthesis of Falsifiable Hypotheses H1–H4 Against Phase 4 Experimental Outcomes.}
+\begin{tabular}{lll}
+\toprule
+\textbf{Hypothesis} & \textbf{Empirical Verdict} & \textbf{Quantitative Evidence and Root-Cause Determination} \\
+\midrule
+H1 (Claim Coverage \& Structural Fidelity) & Mixed / Refuted on Strict Preservation & Claim-guided matches Baseline FT on coverage (0.9987 test; 0.9961 audited) and omission (0.0013 / 0.0039), marginally leads on ROUGE-L (0.8989), BERTScore (0.9807), and Source RG-F1 (0.5629), but trails on Strict Preservation (0.8152 vs. 0.8338). \\
+H2 (Polarity \& Uncertainty Preservation) & Supported on Polarity, Refuted on Uncertainty & Claim-guided leads marginally on Polarity Preservation (0.9214 vs. 0.9194 Baseline FT) and Contradiction Rate (0.0785), yet falls markedly below Baseline FT on Matched Uncertainty (0.6545 vs. 0.7455 test; 0.5862 vs. 0.7586 audited). \\
+H3 (Contradiction \& Unsupported Reduction) & Partially Supported / Mixed Trade-Off & Fluency (ROUGE-L 0.8989) and readability (FRE 66.83) remain strong and Contradiction Rate edges down (0.0785 vs. 0.0805), yet Unsupported Rate (0.0200 vs. 0.0163) and Certainty Shift Rate (0.0160 vs. 0.0073) increase slightly. \\
+H4 (Independent Stage C Verification) & Strongly Supported & Achieves F1 = 0.8923, Precision = 0.9158, Recall = 0.8700, and 68.00\% Faithful Specificity (vs. 0.00\%–10.00\% for lexical cutoffs), intercepting hard or inconclusive clinical risks in 46.65\%–50.48\% of held-out test reports. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mechanistic Explanation of Small-Model Uncertainty Degradation Under Claim Conditioning}
+Why did explicitly providing structured polarity and certainty tags lower uncertainty preservation from \texttt{0.7455} (\texttt{baseline\_ft}) to \texttt{0.6545} (\texttt{claim\_guided}) on the held-out test set---and even more sharply from \texttt{0.7586} to \texttt{0.5862} on \texttt{researcher\_audited\_50}? Inspecting Phase 3 training logs and \texttt{prompt\_token\_length\_stats.json} identifies two interacting mechanisms. First, \textbf{temporal conditioning noise}: during Phase 3 fine-tuning, the \texttt{proposed\_claim\_guided} model received tags generated prior to our Phase 4 comma-clause and differential-diagnosis refinements (\texttt{Section 6.3}). On syntactically complex reports such as 340 and 867, comma bleed and missed differential-diagnosis hedging cues caused the conditioning checklist to supply \texttt{polarity: negative} or \texttt{certainty: definite} tags that contradicted nuances inside the accompanying raw report, training the 77M decoder to occasionally overrule subtle lexical hedges. Second, \textbf{encoder attention dilution at 77M scale}: appending serialized claim lists roughly doubled average source prompt lengths (\texttt{p95 = 206 $\rightarrow$ 420} tokens in training; \texttt{220 $\rightarrow$ 448} in testing). When both \texttt{baseline\_ft} and \texttt{claim\_guided} optimize against identical weak-supervision targets inside a capacity-constrained 6-layer encoder (\texttt{d\_model = 512}), cross-attending across redundant prose plus structured tokens dilutes gradient allocation on rare hedged modifiers (representing \textasciitilde{}13\% of training reports) while slightly boosting global token overlap (\texttt{ROUGE-L}).
+
+\subsection{Architectural Implications: Why Verification and Domain Guarding Are Non-Negotiable}
+Rather than diminishing the project's scientific contribution, this negative finding constitutes ClaimPreserve's most important practical insight for clinical informatics: \textbf{soft prompt engineering inside compact local transformers cannot serve as a self-sufficient safety mechanism}. Even with 99.87\% claim coverage and 0.9807 BERTScore F1, nearly half (\texttt{46.65\%–50.48\%}) of simplified reports across all fine-tuned variants contain hard contradictions, certainty escalations, or unentailed phrasings detectable only by an independent Stage C semantic auditor. Pairing compact local generators with modality-aware domain routing (\texttt{Stage B Guard}) and explicit NLI abstention (\texttt{Stage C}) converts unsafe \textasciitilde{}50\%-reliable raw generation into an accountable triage workflow that passes verifiably safe summaries immediately while quarantining doubtful outputs for clinician inspection.
+
+\section{Practical Applications, Privacy Architecture, and Software Verification}
+\subsection{Clinical Portal Explainability and Claim-Level Source Traceability}
+Beyond offline benchmarking, ClaimPreserve operates as a deployable reference web application tailored for patient-portal companion tooling and clinician-assisted communication workflows. Its four-route Next.js 15 interface (\texttt{/} ingestion \& progress polling, \texttt{/results} claim-by-claim interactive inspection, \texttt{/compare} 4-arm model benchmarking viewer, and \texttt{/research} live corpus/stress-test dashboard) surfaces patient-readable explanations side-by-side with exact source sentences and document page badges (\texttt{Page N}). Clicking any verified or flagged claim highlights the originating source span (\texttt{char\_start, char\_end}) and displays raw Stage C entailment, neutral, and contradiction probabilities alongside the specific triage reason (\texttt{omitted}, \texttt{polarity\_changed}, \texttt{certainty\_changed}, \texttt{unsupported}, or \texttt{inconclusive\_human\_review}), empowering clinicians to sign off or edit only flagged clauses rather than rewriting entire reports manually. When \texttt{LOW}-quality OCR uploads trigger \texttt{HTTP 409}, an intermediate Extracted Text Review screen requires explicit human text correction before simplification proceeds.
+
+\subsection{Ephemeral Zero-Database Privacy Architecture and Containerized Stack}
+Hospital adoption of external LLM wrappers is routinely blocked by HIPAA and institutional PHI data-egress policies [10], [13]. ClaimPreserve enforces strict architectural privacy by design: (1) \textbf{zero third-party network inference}---all \texttt{RapidOCR}, \texttt{FLAN-T5}, and \texttt{DeBERTa-v3} artifacts run locally inside the Python process; (2) \textbf{zero persistent SQL/NoSQL database}---uploaded bytes and extracted texts reside solely inside a thread-safe bounded FIFO RAM \texttt{DocumentStore} (\texttt{max\_items = 50}) purged on restart without writing report bodies to disk or application logs; and (3) decoupled browser \texttt{sessionStorage} state combined with \texttt{Dockerfile.backend} (bundling \texttt{tesseract-ocr} fallback alongside ONNX Runtime), \texttt{Dockerfile.frontend} (standalone Next.js), and CPU/GPU \texttt{docker-compose} profiles for single-command clinical sandbox deployment.
+
+\subsection{Automated Software Verification Matrix}
+Core modules, schema boundaries, OCR preprocessing, cross-organ domain guarding, and deployment configurations are verified by automated pytest suites summarized in Table 13. Fifty-one unit and pipeline invariant tests across Phases 1–4 and Phase 6 passed offline in 81.22 s, and six non-API hybrid OCR and Sinus-CT domain-guard tests passed in 62.58 s (57 tests passed cleanly under direct verification; FastAPI \texttt{TestClient} endpoint specs were collected separately in repository test suites).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Automated Software Verification, OCR Pipeline, and Deployment Artifact Matrix.}
+\begin{tabular}{llll}
+\toprule
+\textbf{Verification Suite} & \textbf{Scope Verified} & \textbf{Execution Status} & \textbf{Notes} \\
+\midrule
+Phase 1–4 \& 6 Unit Suites (pytest) & Hardware/config invariants, zero-leakage deduplication, AST isolation, Stage A claims, prompt parity, Stage C NLI logic, Docker configs & 51 passed in 81.22s & Verified offline under HF\_HUB\_OFFLINE=1 \\
+Hybrid OCR \& Domain Guard (pytest) & Magic-byte limits, CT Sinus 300 DPI OCR, native digital \& mixed hybrid traceability, blank HTTP 409 gate, cross-organ guard & 6 passed in 62.58s & Non-API tests verified directly (4 API TestClient tests deselected) \\
+Offline Benchmark \& Stress Suites & 8-case OCR benchmark (ocr\_benchmark\_results.json) \& 250-case Stage C stress test (stage\_c\_stress\_test.json) & Artifacts verified on disk & Real CT Sinus CER = 0.0023, 9/9 recall; Stress F1 = 0.8923 \\
+Service Architecture \& Build Assets & FastAPI service (src/api/main.py), Next.js 15 frontend (frontend/), Dockerfile.\{backend,frontend\}, compose configs & Active daemons on ports 8000 / 3000 & Zero persistent DB; ephemeral FIFO DocumentStore (max\_items=50) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations, Ethical Considerations, and Future Research Directions}
+\subsection{Methodological and Dataset Limitations}
+Six concrete boundaries govern interpretation of these results: (1) \textbf{Weak-Supervision Bias:} Training targets in \texttt{train} and \texttt{val} rely on deterministic RadLex paraphrasing (\texttt{weak\_supervision\_v1}) rather than large-scale physician-written consumer explanations, capping neural prose variety at the training distribution; (2) \textbf{Non-Radiologist Reference Scale:} While \texttt{researcher\_audited\_50} breaks lexicon circularity cleanly, human references were authored by a domain researcher rather than a multi-reader panel of board-certified radiologists, and comprehensive clinician-likert validation remains unconducted; (3) \textbf{Closed 52-Concept Stage A Ontology:} Findings outside \texttt{FINDING\_ONTOLOGY} (such as specialized cardiac devices like \texttt{coronary artery stents}) are not extracted symbolically, explaining the 12\%–16\% false-negative miss rate on out-of-ontology synthetic omissions; (4) \textbf{Modality Scope of Neural Checkpoints:} Neural \texttt{FLAN-T5} weights are fine-tuned solely on OpenI chest X-rays, requiring the deterministic cross-organ router (\texttt{plain\_english.py}) to guard CT sinus, brain MRI, abdominal, and musculoskeletal reports rather than unified multi-modality neural weights; (5) \textbf{Residual 32\% False-Positive Flagging on Faithful Rewrites:} Stage C conservatively flags nearly one-third of faithful idiomatic translations as \texttt{inconclusive\_human\_review} when DeBERTa-v3 prefers \texttt{neutral} over \texttt{entailment $\ge$ 0.55}; and (6) \textbf{Host OCR Fallbacks:} Native \texttt{tesseract.exe} is omitted on standard Windows hosts outside the Docker backend image, and upstream \texttt{radgraph==0.1.18} awaits AllenNLP compatibility patching for \texttt{transformers 5.x}.
+
+\subsection{Ethical Considerations, Regulatory Scope, and Clinical Safety Governance}
+Medical text simplification sits adjacent to clinical decision-making and must never substitute for physician–patient dialogue. Even a factually accurate plain-language summary can omit patient-specific clinical history essential for interpreting benign versus urgent findings. Accordingly, ClaimPreserve displays the immutable \texttt{DEFAULT\_VERIFICATION\_DISCLAIMER} across API payloads and UI views, explicitly blocks automated summarization on degraded \texttt{LOW}-quality uploads (\texttt{HTTP 409}), refuses silent pass-through whenever Stage C raises any discrepancy (\texttt{needs\_human\_review = True}), and classifies the system strictly as an experimental clinical informatics research platform rather than a cleared diagnostic medical device. From a fairness perspective, restricting training to OpenI (\texttt{n = 3,955} exams from one academic center) limits generalizability across institutional dictation dialects, pediatric imaging, and non-English patient populations.
+
+\subsection{Future Research Directions}
+Three concrete research avenues extend this architecture naturally: (1) \textbf{Multi-Institution Clinician-Audited Corpora:} Extending zero-leakage splits across credentialed MIMIC-CXR [11], multi-organ CT/MRI datasets with RadGraph-XL [5] supervision, and double-blind radiologist comprehension and safety trials evaluating GREEN error reductions [15]; (2) \textbf{Verifier-Guided Closed-Loop Repair \& Larger LoRA Models:} Training parameter-efficient LoRA adapters [27] on larger 1B–3B open-weight clinical backbones using the \textbf{fixed} Phase 4 Stage A extractor, and pairing Stage C directly in a generate-verify-repair loop that selectively regenerates only flagged contradicted or omitted claims; and (3) \textbf{Expanded Biomedical Ontology \& FHIR Integration:} Enlarging Stage A coverage via unified UMLS concept normalization and building HL7 FHIR / SMART-on-FHIR clinician sign-off queues with encrypted audit trails, role-based access control (RBAC), and multilingual lay translation.
+
+\section{Conclusion}
+ClaimPreserve demonstrates a principled, 100\% locally executable methodology for explainable radiology report simplification unifying hybrid document ingestion and ONNX OCR (\texttt{Stage 0}), deterministic atomic clinical claim decomposition (\texttt{Stage A}), domain-guarded sequence-to-sequence simplification (\texttt{Stage B}), and independent dual-hypothesis NLI verification with abstention (\texttt{Stage C}). Across 3,128 deduplicated, zero-leakage OpenI chest X-ray reports, fine-tuning compact 77M \texttt{FLAN-T5-Small} models elevates patient readability by more than 42 FRE points (\texttt{24.12 $\rightarrow$ 66.78–67.34}) and boosts claim coverage to \texttt{99.87\%}. Simultaneously, controlled ablation proves that input-side claim conditioning yields small fluency gains (\texttt{ROUGE-L = 0.8989}, \texttt{BERTScore = 0.9807}, \texttt{val loss = 0.0551}) at the cost of reduced uncertainty preservation (\texttt{0.6545} vs. \texttt{0.7455}), while nearly half of held-out reports (\texttt{46.65\%–50.48\%}) across all compact fine-tuned models still harbor factual discrepancies or low-entailment risks. On a 250-case perturbation stress test, Stage C resolves the lexical similarity verification fallacy cleanly---achieving \texttt{F1 = 0.8923}, \texttt{Precision = 0.9158}, and \texttt{68.00\%} faithful specificity versus \texttt{0.00\%–10.00\%} for surface cutoffs---while real-world integration on a scanned sinus CT PDF recovers \texttt{CER = 0.0023} (\texttt{100\%} recall) and \texttt{13/13} verified plain-English claims without cross-organ hallucination. Together, these findings establish that safe clinical report simplification depends on integrating modality-guarded generation with independent post-hoc NLI verification and fail-closed human review.
+
+\begin{thebibliography}{27}
+\bibitem{ref1} K. Attal, B. Ondov, and D. Demner-Fushman, "A dataset for plain language adaptation of biomedical abstracts," \textit{Scientific Data}, vol. 10, no. 1, p. 497, 2023.
+\bibitem{ref2} C. Basu, R. Vasu, M. Yasunaga, and Q. Yang, "Med-EASi: Finely annotated dataset and models for controllable simplification of medical texts," in \textit{Proc. AAAI Conf. Artif. Intell.}, vol. 37, no. 11, pp. 12548–12556, 2023.
+\bibitem{ref3} H. W. Chung, L. Hou, S. Longpre, B. Zoph, Y. Tay, W. Fedus, et al., "Scaling instruction-finetuned language models," \textit{J. Mach. Learn. Res.}, vol. 25, no. 70, pp. 1–53, 2024.
+\bibitem{ref4} J.-B. Delbrouck, P. Chambon, C. Bluethgen, E. Tsai, O. Almusa, and C. Langlotz, "Improving the factual correctness of radiology report generation with semantic rewards," in \textit{Findings Assoc. Comput. Linguistics: EMNLP 2022}, pp. 4348–4360, 2022.
+\bibitem{ref5} J.-B. Delbrouck, P. Chambon, Z. Chen, M. Varma, A. Johnston, L. Blankemeier, et al., "RadGraph-XL: A large-scale expert-annotated dataset for entity and relation extraction from radiology reports," in \textit{Findings Assoc. Comput. Linguistics: ACL 2024}, pp. 12902–12915, 2024.
+\bibitem{ref6} D. Demner-Fushman, M. D. Kohli, M. B. Rosenman, S. E. Shooshan, L. Rodriguez, S. Antani, G. R. Thoma, and C. J. McDonald, "Preparing a collection of radiology examinations for distribution and retrieval," \textit{J. Am. Med. Inform. Assoc.}, vol. 23, no. 2, pp. 304–310, 2016.
+\bibitem{ref7} A. Devaraj, I. Marshall, B. Wallace, and J. J. Li, "Paragraph-level simplification of medical texts," in \textit{Proc. Conf. North Am. Chapter Assoc. Comput. Linguistics (NAACL-HLT)}, pp. 4972–4984, 2021.
+\bibitem{ref8} Y. Guo, W. Qiu, G. Leroy, S. Wang, and T. Cohen, "Retrieval augmentation of large language models for lay language generation," \textit{J. Biomed. Inform.}, vol. 149, p. 104580, 2024.
+\bibitem{ref9} S. Jain, A. Agrawal, A. Saporta, S. Q. H. Truong, D. N. Duong, T. Bui, et al., "RadGraph: Extracting clinical entities and relations from radiology reports," in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS Datasets and Benchmarks)}, 2021.
+\bibitem{ref10} K. Jeblick, B. Schachtner, J. Dexl, A. Mittermeier, A. T. Stuber, J. Topalis, et al., "ChatGPT makes medicine easy to swallow: An exploratory case study on simplified radiology reports," \textit{Eur. Radiol.}, vol. 34, pp. 2817–2825, 2024 (online 2023).
+\bibitem{ref11} A. E. W. Johnson, T. J. Pollard, S. J. Berkowitz, N. R. Greenbaum, M. P. Lungren, C.-Y. Deng, R. G. Mark, and S. Horng, "MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports," \textit{Scientific Data}, vol. 6, p. 317, 2019.
+\bibitem{ref12} P. Laban, T. Schnabel, P. N. Bennett, and M. A. Hearst, "SummaC: Re-visiting NLI-based models for inconsistency detection in summarization," \textit{Trans. Assoc. Comput. Linguistics}, vol. 10, pp. 163–177, 2022.
+\bibitem{ref13} Q. Lyu, J. Tan, M. E. Zapadka, J. Ponnatapura, C. Niu, K. J. Myers, C. T. Whitlow, and G. Wang, "Translating radiology reports into plain language using ChatGPT and GPT-4 with prompt learning: results, limitations, and potential," \textit{Vis. Comput. Ind. Biomed. Art}, vol. 6, no. 1, p. 9, 2023.
+\bibitem{ref14} S. Min, K. Krishna, X. Lyu, M. Lewis, W.-t. Yih, P. W. Koh, M. Iyyer, L. Zettlemoyer, and H. Hajishirzi, "FActScore: Fine-grained atomic evaluation of factual precision in long form text generation," in \textit{Proc. Conf. Empirical Methods Nat. Lang. Process. (EMNLP)}, pp. 12076–12100, 2023.
+\bibitem{ref15} S. Ostmeier, J. Xu, Z. Chen, M. Varma, L. Blankemeier, C. Bluethgen, et al., "GREEN: Generative radiology report evaluation and error notation," in \textit{Findings Assoc. Comput. Linguistics: EMNLP 2024}, pp. 374–390, 2024.
+\bibitem{ref16} A. Smit, S. Jain, P. Rajpurkar, A. Pareek, A. Y. Ng, and M. P. Lungren, "Combining automatic labelers and expert annotations for accurate radiology report labeling using BERT," in \textit{Proc. Conf. Empirical Methods Nat. Lang. Process. (EMNLP)}, pp. 1500–1519, 2020.
+\bibitem{ref17} Z. You and Y. Guo, "PlainQAFact: Retrieval-augmented factual consistency evaluation metric for biomedical plain language summarization," in \textit{Proc. ACL BioNLP Workshop}, 2025.
+\bibitem{ref18} Y. Zha, Y. Yang, R. Li, and Z. Hu, "AlignScore: Evaluating factual consistency with a unified alignment function," in \textit{Proc. Annu. Meet. Assoc. Comput. Linguistics (ACL)}, pp. 11328–11348, 2023.
+\bibitem{ref19} W. W. Chapman, W. Bridewell, P. Hanbury, G. F. Cooper, and B. G. Buchanan, "A simple algorithm for identifying negated findings and diseases in discharge summaries," \textit{J. Biomed. Inform.}, vol. 34, no. 5, pp. 301–310, 2001.
+\bibitem{ref20} J. Irvin, P. Rajpurkar, M. Ko, Y. Yu, S. Ciurea-Ilcus, C. Chute, et al., "CheXpert: A large chest radiograph dataset with uncertainty labels and expert comparison," in \textit{Proc. AAAI Conf. Artif. Intell.}, vol. 33, pp. 590–597, 2019.
+\bibitem{ref21} C.-Y. Lin, "ROUGE: A package for automatic evaluation of summaries," in \textit{Proc. ACL Workshop Text Summarization Branches Out}, pp. 74–81, 2004.
+\bibitem{ref22} T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger, and Y. Artzi, "BERTScore: Evaluating text generation with BERT," in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2020.
+\bibitem{ref23} P. He, J. Gao, and W. Chen, "DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training with gradient-disentangled embedding sharing," in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2023.
+\bibitem{ref24} C. Li, W. Liu, R. Guo, X. Yin, K. Jiang, Y. Du, et al., "PP-OCRv3: More attempts for the improvement of ultra lightweight OCR system," \textit{arXiv preprint arXiv:2206.03001}, 2022.
+\bibitem{ref25} R. Flesch, "A new readability yardstick," \textit{J. Appl. Psychol.}, vol. 32, no. 3, pp. 221–233, 1948.
+\bibitem{ref26} C. Raffel, N. Shazeer, A. Roberts, K. Lee, S. Narang, M. Matena, Y. Zhou, W. Li, and P. J. Liu, "Exploring the limits of transfer learning with a unified text-to-text transformer," \textit{J. Mach. Learn. Res.}, vol. 21, no. 140, pp. 1–67, 2020.
+\bibitem{ref27} E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen, "LoRA: Low-rank adaptation of large language models," in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2022.
+\end{thebibliography}
+\end{document}

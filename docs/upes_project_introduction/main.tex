@@ -1,0 +1,369 @@
+% !TeX program = xelatex
+% ==============================================================================
+% University of Petroleum and Energy Studies (UPES), Dehradun
+% Official Academic Project Introduction (Overleaf / XeLaTeX / LuaLaTeX Compatible)
+% ==============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% --- Page Geometry: A4, 1-inch margins on all sides ---
+\usepackage[a4paper, margin=1in]{geometry}
+
+% --- Typography: Times New Roman with TeX Gyre Termes fallback ---
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \IfFontExistsTF{Liberation Serif}{%
+    \setmainfont{Liberation Serif}%
+  }{%
+    \setmainfont{TeX Gyre Termes}%
+  }%
+}
+\IfFontExistsTF{Courier New}{%
+  \setmonofont[Scale=0.88]{Courier New}%
+}{%
+  \setmonofont[Scale=0.88]{TeX Gyre Cursor}%
+}
+
+% --- Core Layout, Line Spacing, and Formatting Packages ---
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% --- Restrained University-Style Colour Palette ---
+\definecolor{UPESNavy}{RGB}{0,56,101}
+\definecolor{RuleGray}{RGB}{150,160,170}
+\definecolor{MutedText}{RGB}{75,85,95}
+\definecolor{TintSurface}{RGB}{246,248,251}
+
+% --- Line Spacing, Justification, and Paragraph Indentation ---
+\onehalfspacing
+\setlength{\parindent}{0.35in}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+% --- Section and Subsection Hierarchy ---
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\bfseries\color{UPESNavy}}
+  {\thesection.}{0.55em}{}
+  [\vspace{3pt}\color{UPESNavy}\hrule height 0.7pt]
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{8pt plus 2pt minus 2pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12.5}{15}\bfseries\color{black}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+
+% --- Running Headers and Page Numbering (Content Pages) ---
+\setlength{\headheight}{25pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{MutedText}UPES, Dehradun \textbar\ School of Computer Science}
+\fancyhead[R]{\small\color{MutedText}\textit{Project Introduction}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Caption Styling (Table captions above, Figure captions below) ---
+\captionsetup{
+  font=small,
+  labelfont={bf,color=UPESNavy},
+  textfont=normalfont,
+  justification=centering,
+  singlelinecheck=false
+}
+\captionsetup[table]{position=top, skip=6pt}
+\captionsetup[figure]{position=bottom, skip=8pt}
+
+% --- APA 7th Edition Hanging Indent Environment ---
+\newenvironment{apabib}{%
+  \parindent=0pt
+  \parskip=0pt
+  \begin{list}{}{%
+    \setlength{\leftmargin}{0.5in}%
+    \setlength{\itemindent}{-0.5in}%
+    \setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{2pt}%
+    \setlength{\itemsep}{3pt}%
+  }%
+}{%
+  \end{list}%
+}
+
+% --- Optional Hyperref & PDF Metadata (loads automatically on Overleaf / full TeX Live) ---
+\IfFileExists{bigintcalc.sty}{%
+  \IfFileExists{rerunfilecheck.sty}{%
+    \usepackage[hidelinks]{hyperref}%
+    \hypersetup{
+      pdftitle={Explainable Radiology Report Simplification Using Atomic Clinical Claim Extraction and Natural Language Inference Verification},
+      pdfauthor={Saransh Sinha, Ashmit Dodwal, Charanjeet Singh},
+      pdfsubject={UPES Academic Project Introduction}
+    }%
+  }{}%
+}{}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE 1: INSTITUTIONAL TITLE PAGE (Unnumbered)
+% ==============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{0pt}
+
+  % --- Official UPES Logo (Proportions Preserved; Clean Fallback Frame if Absent) ---
+  \IfFileExists{upes_logo.png}{%
+    \includegraphics[height=2.15cm,keepaspectratio]{upes_logo.png}%
+  }{%
+    \fbox{\parbox[c][2.15cm][c]{7.8cm}{\centering\small\color{MutedText}%
+      \textbf{[Official UPES University Logo Placeholder]}\\[3pt]%
+      Upload authentic \texttt{upes\_logo.png} to project root.}}%
+  }
+
+  \vspace{0.55cm}
+
+  % --- Institutional Identification ---
+  {\fontsize{14}{17}\selectfont\bfseries\color{black}
+    UNIVERSITY OF PETROLEUM AND ENERGY STUDIES\par}
+  \vspace{0.15cm}
+  {\normalsize Dehradun, Uttarakhand\par}
+  \vspace{0.18cm}
+  {\fontsize{12.5}{15}\selectfont\bfseries\color{UPESNavy}
+    School of Computer Science\par}
+
+  \vspace{0.5cm}
+  {\color{UPESNavy}\rule{0.82\textwidth}{0.9pt}}
+  \vspace{0.48cm}
+
+  % --- Document Type and Exact Project Title ---
+  {\fontsize{12}{15}\selectfont\bfseries\color{UPESNavy}
+    PROJECT INTRODUCTION\par}
+  \vspace{0.38cm}
+
+  \begin{minipage}{0.92\textwidth}
+    \centering
+    \setstretch{1.28}
+    {\fontsize{15}{19.5}\selectfont\bfseries\color{black}
+      Explainable Radiology Report Simplification Using Atomic Clinical Claim Extraction and Natural Language Inference Verification\par}
+    \vspace{0.28cm}
+    {\fontsize{11.5}{15}\selectfont\itshape\color{MutedText}
+      ClaimPreserve: A Local, Privacy-Preserving Clinical Natural Language Processing Pipeline\par}
+  \end{minipage}
+
+  \vspace{0.48cm}
+  {\color{UPESNavy}\rule{0.82\textwidth}{0.9pt}}
+  \vspace{0.7cm}
+
+  % --- Student Details (Exact Order: Saransh Sinha, Ashmit Dodwal, Charanjeet Singh) ---
+  {\normalsize\itshape\color{MutedText} Submitted by\par}
+  \vspace{0.3cm}
+
+  \renewcommand{\arraystretch}{1.32}
+  \begin{tabular}{@{} c l c c @{}}
+    \toprule
+    \textbf{S. No.} & \textbf{Student Name} & \textbf{University Registration No.} & \textbf{Batch} \\
+    \midrule
+    1 & Saransh Sinha    & 500126090 & Batch 13 \\
+    2 & Ashmit Dodwal    & 500126262 & Batch 14 \\
+    3 & Charanjeet Singh & 500125049 & Batch 14 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.85cm}
+
+  % --- Faculty Mentor ---
+  {\normalsize\itshape\color{MutedText} Submitted under the guidance of\par}
+  \vspace{0.22cm}
+  {\fontsize{12.5}{15}\selectfont\bfseries\color{black} Dr. Toseef Iqbal\par}
+
+  \vfill
+
+  % --- Session and Semester Metadata ---
+  {\color{RuleGray}\rule{0.55\textwidth}{0.5pt}\par}
+  \vspace{0.26cm}
+  {\normalsize\bfseries Semester VII\par}
+  \vspace{0.1cm}
+  {\normalsize Academic Session: 2025--2026\par}
+  \vspace{0.1cm}
+  {\small\color{MutedText} University of Petroleum and Energy Studies (UPES), Dehradun\par}
+
+\end{center}
+\end{titlepage}
+
+% ==============================================================================
+% PAGE 2 ONWARDS: PROJECT INTRODUCTION
+% ==============================================================================
+\setcounter{page}{2}
+
+\section{Introduction}
+
+\subsection{Background and Clinical Context}
+Diagnostic radiology reports constitute the principal written medical record through which imaging physicians communicate anatomical findings, impressions, and follow-up recommendations for examinations such as chest radiographs, computed tomography (CT) scans, and magnetic resonance imaging (MRI) studies. Historically, radiology prose has been composed for referring clinicians rather than patients, resulting in a highly compressed register characterized by specialized Latinate nomenclature, telegraphic clauses, dropped copular verbs, dense enumerations of pertinent negatives, and subtle epistemic hedging (Chapman et al., 2001; Demner-Fushman et al., 2016). Routine expressions such as \textit{"no acute radiographic cardiopulmonary process"}, \textit{"bibasilar subsegmental atelectasis"}, or \textit{"focal opacity cannot exclude early infectious infiltrate"} transmit precise diagnostic nuance between physicians but are routinely difficult for patients without medical training to interpret accurately.
+
+This comprehension gap has assumed immediate practical relevance as electronic health record transparency initiatives, notably the open-notes movement and patient-access provisions of the United States 21st Century Cures Act, accelerate the direct release of finalized diagnostic reports to patient portals often before ordering clinicians can review findings with the patient (Jeblick et al., 2024; Lyu et al., 2023). Concurrent advances in biomedical and clinical natural language processing (NLP) have established structured radiography benchmarks such as the Indiana University Chest X-Ray collection (OpenI) (Demner-Fushman et al., 2016) and MIMIC-CXR (Johnson et al., 2019), alongside medical text simplification corpora covering Cochrane systematic reviews (Devaraj et al., 2021), sentence-level edit operations in Med-EASi (Basu et al., 2023), and plain-language biomedical abstract adaptation in PLABA (Attal et al., 2023). Extending lay simplification safely from academic journal abstracts to live diagnostic imaging documents remains a substantially harder clinical safety challenge.
+
+\subsection{Problem Statement}
+Applying unconstrained neural sequence-to-sequence models (Raffel et al., 2020; Chung et al., 2024) or general-purpose large language models directly to diagnostic radiology reports introduces four high-consequence failure modes that prohibit autonomous deployment without explicit verification:
+
+\begin{enumerate}[leftmargin=0.45in, topsep=4pt, itemsep=4pt]
+  \item \textbf{Omission and Modifier Erosion:} Neural summarizers frequently truncate or omit secondary pathological findings, implanted support devices, unilateral laterality markers (e.g., conflating left-sided and bilateral involvement), or severity qualifiers such as \textit{"minimal"}, \textit{"mild"}, and \textit{"moderate"}.
+  \item \textbf{Polarity Inversion and Certainty Distortion:} Diagnostic radiology reports contain dense negative assertions separated by commas or prepositional clauses. Misattaching a negative cue across a clause boundary or dropping a negative determiner converts reassuring exclusions (e.g., \textit{"no pleural effusion"}) into false-positive pathology, while softening or stiffening epistemic hedges (e.g., \textit{"cannot be excluded"} rewritten as definitive disease) misstates diagnostic certainty (Chapman et al., 2001; Smit et al., 2020).
+  \item \textbf{Cross-Organ Hallucination and Input Degradation:} Real patient documents frequently arrive as multi-page PDF files or noisy photographs containing scanner boilerplate and optical artifacts, and come from diverse non-thoracic imaging modalities such as sinus CT or neurological MRI. Applying a model trained solely on chest radiographs to non-thoracic text induces severe anatomical hallucinations.
+  \item \textbf{The Metric Verification Fallacy:} Conventional overlap metrics such as ROUGE (Lin, 2004) and embedding similarity scores such as BERTScore (Zhang et al., 2020) fail as clinical safety checks: valid plain-language explanations intentionally replace technical terminology with consumer phrases (lowering surface overlap), whereas dropping a single negation word preserves high lexical overlap while inverting medical truth (You \& Guo, 2025).
+\end{enumerate}
+
+\subsection{Significance and Necessity of the Proposed Work}
+Empirical audits conducted by board-certified radiologists underscore the severity of unverified simplification. Jeblick et al. (2024) documented missed key findings, fabricated statements, and potentially harmful interpretations in ChatGPT-generated radiology summaries despite high perceived readability. Lyu et al. (2023) similarly reported missing clinical details, occasional misinformation, and prompt sensitivity in large language model translations of chest CT and brain MRI reports, while emphasizing institutional constraints prohibiting transmission of protected health information (PHI) to external cloud endpoints. Relying on commercial remote APIs is therefore clinically, legally, and reproducibly unsuitable for privacy-sensitive hospital settings.
+
+Addressing these deficiencies requires an architecture that separates surface readability generation from structured clinical factuality auditing and fail-closed safety triage. Although factual consistency frameworks such as SummaC (Laban et al., 2022), AlignScore (Zha et al., 2023), and FActScore (Min et al., 2023) established sentence-level and atomic-claim NLI verification, and radiology entity-relation graphs such as CheXbert (Smit et al., 2020) and RadGraph (Jain et al., 2021; Delbrouck et al., 2022) formalized clinical assertion triples, two critical integration gaps remain open. First, literal NLI verifiers often confuse benign consumer terminology definitions with hallucinations unless clinical and plain-English phrasings are aligned explicitly (You \& Guo, 2025). Second, prior pipelines assume pristine plain-text chest inputs rather than integrating local optical character recognition (OCR) (Li et al., 2022), unreadable-scan blocking, and modality guarding prior to inference. A unified, locally executable pipeline bridging document ingestion, claim decomposition, guarded simplification, and independent NLI abstention is consequently both timely and necessary.
+
+\subsection{Proposed Solution and Central Idea}
+To investigate whether structured clinical representation and decoupled post-hoc inference mitigate clinical simplification errors under strict local privacy, this project develops \textbf{ClaimPreserve}, a modular four-stage pipeline running offline on consumer hardware. The central idea pairs deterministic symbolic claim extraction with modality-guarded sequence-to-sequence simplification and independent natural language inference (NLI) auditing, defaulting conservatively to explicit human review whenever factual alignment cannot be verified. As illustrated in Figure~\ref{fig:architecture} and detailed in Table~\ref{tab:stages}, processing proceeds sequentially through Stages 0, A, B, and C.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.40cm and 0.32cm,
+    stage/.style={
+      rectangle, rounded corners=2.5pt, draw=UPESNavy, line width=0.8pt,
+      fill=TintSurface, text width=3.18cm, minimum height=2.05cm,
+      align=center, font=\footnotesize\rmfamily, inner sep=4.5pt
+    },
+    arrow/.style={-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.8pt, color=UPESNavy}
+  ]
+    \node[stage] (s0) {%
+      \textbf{\color{UPESNavy}Stage 0: Ingestion}\\[2.5pt]
+      PyMuPDF / pdfplumber\\
+      RapidOCR PP-OCRv3\\
+      Deskew \& Parse\\
+      \textit{HTTP 409 Gate}
+    };
+    \node[stage, right=of s0] (sa) {%
+      \textbf{\color{UPESNavy}Stage A: Claims}\\[2.5pt]
+      52-Concept Ontology\\
+      Clause \& Scope Rules\\
+      Pseudo-Negation\\
+      \textit{6-Field Provenance}
+    };
+    \node[stage, right=of sa] (sb) {%
+      \textbf{\color{UPESNavy}Stage B: Simplifier}\\[2.5pt]
+      Chest vs. Non-Thoracic\\
+      FLAN-T5-Small (77M)\\
+      RadLex Domain Router\\
+      \textit{Zero Chest Drift}
+    };
+    \node[stage, right=of sb] (sc) {%
+      \textbf{\color{UPESNavy}Stage C: Verifier}\\[2.5pt]
+      DeBERTa-v3 (142M)\\
+      Dual Hypotheses\\
+      Negative-List Guard\\
+      \textit{Human Abstention}
+    };
+
+    \draw[arrow] (s0) -- (sa);
+    \draw[arrow] (sa) -- (sb);
+    \draw[arrow] (sb) -- (sc);
+    \draw[arrow, dashed] (sa.south) -- ++(0,-0.40) -| (sc.south)
+      node[pos=0.25, below, font=\scriptsize\itshape\color{MutedText}]
+      {Source atomic claims \& character spans passed directly for independent auditing};
+  \end{tikzpicture}
+  \caption{End-to-end architecture of the ClaimPreserve pipeline linking hybrid document ingestion, deterministic atomic claim extraction, domain-guarded plain-language generation, and decoupled NLI abstention.}
+  \label{fig:architecture}
+\end{figure}
+
+In \textbf{Stage 0 (Document Ingestion and Hybrid OCR)}, uploaded PDFs and clinical scans undergo strict magic-byte validation and per-page digital versus optical routing. Digital pages are extracted directly, whereas rasterized pages are enhanced selectively with OpenCV (resolution upscaling, bilateral denoising, CLAHE contrast enhancement, and bounded deskewing) and decoded locally using ONNX-based RapidOCR PP-OCRv3 (Li et al., 2022) with white-gap horizontal line chunking. A fail-closed quality gate raises an \texttt{HTTP 409} block on corrupted or blank uploads so downstream generators never fabricate findings from unreadable scans.
+
+In \textbf{Stage A (Deterministic Atomic Claim Extraction)}, administrative headers such as \textit{EXAM} and \textit{TECHNIQUE} are excluded, and diagnostic sentences within \textit{FINDINGS} and \textit{IMPRESSION} are partitioned into homogeneous clauses. Using a curated 52-finding ontology paired with 31 anatomical location patterns, 11 severity modifiers, pseudo-negation masking (distinguishing hedges like \textit{"cannot be excluded"} from negations), and localized modifier windows, Stage A produces structured 6-field clinical claims retaining exact character offsets and source page numbers.
+
+In \textbf{Stage B (Domain-Guarded Simplification)}, reports are automatically classified by imaging anatomy. Chest radiograph studies invoke fine-tuned FP32 \texttt{FLAN-T5-Small} checkpoints (77M parameters) (Chung et al., 2024; Raffel et al., 2020) trained across controlled experimental arms under strict cluster- and patient-isolated OpenI splits (zero overlap across training, validation, and testing), whereas non-thoracic reports (such as paranasal sinus CT, neurological, abdominal, or musculoskeletal studies) bypass chest-trained weights and execute deterministic lexicon-based simplification so unrelated chest anatomy cannot be hallucinated.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Architectural Overview of ClaimPreserve Stages, Components, and Safety Mechanisms.}
+  \label{tab:stages}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabularx}{\textwidth}{@{}>{\leavevmode\color{UPESNavy}\bfseries\raggedright\arraybackslash}p{1.90cm} >{\raggedright\arraybackslash}p{3.40cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.15cm}@{}}
+    \toprule
+    Stage & \textbf{Primary Module} & \textbf{Core Models \& Techniques} & \textbf{Safety Mechanism} \\
+    \midrule
+    Stage 0:\newline Ingestion & \texttt{src/documents/} & PyMuPDF, pdfplumber, selective OpenCV preprocessing, RapidOCR PP-OCRv3 (ONNX) with white-gap line chunking & Per-page digital/OCR routing; fail-closed \texttt{HTTP 409} gate on blank or unreadable scans \\
+    Stage A:\newline Claims & \texttt{src/claims/} & Deterministic symbolic parser with 52 canonical findings, 31 anatomical patterns, 11 severity modifiers, pseudo-negation masking & Section exclusion (\textit{EXAM}, \textit{TECHNIQUE}); exact source page and character-span provenance \\
+    Stage B:\newline Simplifier & \texttt{src/models/} & Fine-tuned FP32 \texttt{FLAN-T5-Small} (77M parameters) for chest X-rays paired with RadLex/UMLS consumer lexicon adaptation & Automated cross-organ domain router bypassing chest-only weights on non-thoracic reports \\
+    Stage C:\newline Verifier & \texttt{src/verification/} & \texttt{DeBERTa-v3-Small} NLI cross-encoder (142M parameters), clause-scoped scoring, reverse hallucination auditing & Dual clinical/plain hypotheses, comma negative-list guard, mandatory human review gate \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+In \textbf{Stage C (Independent Dual-Hypothesis NLI Verification)}, candidate plain-language outputs are audited independently by \texttt{cross-encoder/nli-deberta-v3-small} (142M parameters) (He et al., 2023). To avoid terminology false alarms (You \& Guo, 2025), each source claim is evaluated under both clinical and plain-English hypotheses, supplemented by comma-enumerated negative-list cross-checking and reverse hallucination scanning. Every claim resolves to one of six auditable states (\textit{preserved}, \textit{missing}, \textit{polarity\_changed}, \textit{certainty\_changed}, \textit{unsupported}, or \textit{inconclusive\_human\_review}), enforcing clinician review abstention whenever any discrepancy arises.
+
+\subsection{Expected Contributions and Practical Applications}
+This project contributes to safe, reproducible clinical informatics through four integrated outcomes:
+\begin{enumerate}[leftmargin=0.45in, topsep=2pt, itemsep=2.5pt]
+  \item \textbf{Zero-Leakage Curated Simplification Benchmark:} A deterministic two-stage deduplication (SHA-256 template hashing paired with word 3-gram Jaccard and patient Union-Find clustering) across OpenI chest reports, accompanied by Abstract Syntax Tree (AST) testing verifying non-circularity between weak supervision targets and Stage A verification.
+  \item \textbf{Controlled Empirical Analysis of Claim Conditioning:} A rigorous four-arm ablation (zero-shot, conventional fine-tuned, findings-only checklist, and full structured claim-guided \texttt{FLAN-T5-Small}) demonstrating whether soft prompt tags resolve polarity and hedging errors on compact local models or necessitate independent post-hoc NLI verification.
+  \item \textbf{Adversarial Factuality and OCR Robustness Benchmarking:} Quantitative validation separating semantic NLI auditing from lexical overlap thresholds across synthetic polarity, uncertainty, omission, and hallucination perturbations, paired with multi-condition scanned document evaluation (Li et al., 2022).
+  \item \textbf{Interactive Privacy-Preserving Prototype Application:} A fully offline FastAPI and Next.js inspection interface (monitoring readability via Flesch Reading Ease; Flesch, 1948) with ephemeral in-memory storage (no persistent patient database), clickable span-level explainability highlighting verified and flagged clauses, and review gating for patient-portal companion tooling and clinician-assisted communication workflows.
+\end{enumerate}
+
+\subsection{Scope and Boundaries of the Project}
+To maintain rigorous scientific integrity, the project operates within explicitly delineated boundaries:
+\begin{itemize}[leftmargin=0.45in, topsep=2pt, itemsep=2.5pt]
+  \item \textbf{Experimental Clinical Informatics Prototype:} ClaimPreserve is developed and evaluated as an academic decision-support and explainability research tool rather than an approved autonomous diagnostic medical device; uncertain or contradicted summaries default to mandatory human review.
+  \item \textbf{Anatomical and Symbolic Coverage:} Neural generative fine-tuning is bounded strictly to the OpenI chest radiograph corpus, with non-thoracic reports safeguarded by deterministic lexical translation; Stage A symbolic extraction is bounded to its curated 52-finding radiology ontology.
+  \item \textbf{Local Hardware and Offline Constraints:} Model selection (77M generator and 142M verifier in strict FP32 numerical precision) targets offline consumer workstation execution without third-party cloud inference.
+  \item \textbf{Evaluation Reference Scope:} Model benchmarking relies on cluster-isolated OpenI test partitions, non-circular weak supervision, and a stratified researcher-audited human reference subset; large-scale double-blind clinical validation by board-certified radiologists and multi-institution corpus expansion remain designated future directions.
+\end{itemize}
+
+\newpage
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\markright{References}
+
+\begin{apabib}
+  \item Attal, K., Ondov, B., \& Demner-Fushman, D. (2023). A dataset for plain language adaptation of biomedical abstracts. \textit{Scientific Data}, \textit{10}(1), 497.
+  \item Basu, C., Vasu, R., Yasunaga, M., \& Yang, Q. (2023). Med-EASi: Finely annotated dataset and models for controllable simplification of medical texts. \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, \textit{37}(11), 12548--12556.
+  \item Chapman, W. W., Bridewell, W., Hanbury, P., Cooper, G. F., \& Buchanan, B. G. (2001). A simple algorithm for identifying negated findings and diseases in discharge summaries. \textit{Journal of Biomedical Informatics}, \textit{34}(5), 301--310.
+  \item Chung, H. W., Hou, L., Longpre, S., Zoph, B., Tay, Y., Fedus, W., Li, Y., Wang, X., Dehghani, M., Brahma, S., Webson, A., Gu, S. S., Dai, Z., Suzgun, M., Chen, X., Chowdhery, A., Castro-Ros, A., Pellat, M., Robinson, K., . . . Wei, J. (2024). Scaling instruction-finetuned language models. \textit{Journal of Machine Learning Research}, \textit{25}(70), 1--53.
+  \item Delbrouck, J.-B., Chambon, P., Bluethgen, C., Tsai, E., Almusa, O., \& Langlotz, C. (2022). Improving the factual correctness of radiology report generation with semantic rewards. \textit{Findings of the Association for Computational Linguistics: EMNLP 2022}, 4348--4360.
+  \item Demner-Fushman, D., Kohli, M. D., Rosenman, M. B., Shooshan, S. E., Rodriguez, L., Antani, S., Thoma, G. R., \& McDonald, C. J. (2016). Preparing a collection of radiology examinations for distribution and retrieval. \textit{Journal of the American Medical Informatics Association}, \textit{23}(2), 304--310.
+  \item Devaraj, A., Marshall, I., Wallace, B., \& Li, J. J. (2021). Paragraph-level simplification of medical texts. \textit{Proceedings of the 2021 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies}, 4972--4984.
+  \item Flesch, R. (1948). A new readability yardstick. \textit{Journal of Applied Psychology}, \textit{32}(3), 221--233.
+  \item He, P., Gao, J., \& Chen, W. (2023). DeBERTaV3: Improving DeBERTa using ELECTRA-style pre-training with gradient-disentangled embedding sharing. \textit{International Conference on Learning Representations (ICLR)}.
+  \item Jain, S., Agrawal, A., Saporta, A., Truong, S. Q. H., Duong, D. N., Bui, T., Chambon, P., Zhang, Y., Lungren, M. P., Ng, A. Y., Langlotz, C. P., \& Rajpurkar, P. (2021). RadGraph: Extracting clinical entities and relations from radiology reports. \textit{Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)}.
+  \item Jeblick, K., Schachtner, B., Dexl, J., Mittermeier, A., Stüber, A. T., Topalis, J., Weber, T., Wesp, P., Sabel, B. O., Ricke, J., \& Ingrisch, M. (2024). ChatGPT makes medicine easy to swallow: An exploratory case study on simplified radiology reports. \textit{European Radiology}, \textit{34}, 2817--2825.
+  \item Johnson, A. E. W., Pollard, T. J., Berkowitz, S. J., Greenbaum, N. R., Lungren, M. P., Deng, C.-Y., Mark, R. G., \& Horng, S. (2019). MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports. \textit{Scientific Data}, \textit{6}, 317.
+  \item Laban, P., Schnabel, T., Bennett, P. N., \& Hearst, M. A. (2022). SummaC: Re-visiting NLI-based models for inconsistency detection in summarization. \textit{Transactions of the Association for Computational Linguistics}, \textit{10}, 163--177.
+  \item Li, C., Liu, W., Guo, R., Yin, X., Jiang, K., Du, Y., Du, Y., Zhu, L., Lai, B., Hu, X., Yu, D., \& Ma, Y. (2022). PP-OCRv3: More attempts for the improvement of ultra lightweight OCR system. \textit{arXiv preprint arXiv:2206.03001}.
+  \item Lin, C.-Y. (2004). ROUGE: A package for automatic evaluation of summaries. \textit{Proceedings of the ACL Workshop on Text Summarization Branches Out}, 74--81.
+  \item Lyu, Q., Tan, J., Zapadka, M. E., Ponnatapura, J., Niu, C., Myers, K. J., Whitlow, C. T., \& Wang, G. (2023). Translating radiology reports into plain language using ChatGPT and GPT-4 with prompt learning: Results, limitations, and potential. \textit{Visual Computing for Industry, Biomedicine, and Art}, \textit{6}(1), 9.
+  \item Min, S., Krishna, K., Lyu, X., Lewis, M., Yih, W.-t., Koh, P. W., Iyyer, M., Zettlemoyer, L., \& Hajishirzi, H. (2023). FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. \textit{Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing}, 12076--12100.
+  \item Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., Zhou, Y., Li, W., \& Liu, P. J. (2020). Exploring the limits of transfer learning with a unified text-to-text transformer. \textit{Journal of Machine Learning Research}, \textit{21}(140), 1--67.
+  \item Smit, A., Jain, S., Rajpurkar, P., Pareek, A., Ng, A. Y., \& Lungren, M. P. (2020). Combining automatic labelers and expert annotations for accurate radiology report labeling using BERT. \textit{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing}, 1500--1519.
+  \item You, Z., \& Guo, Y. (2025). PlainQAFact: Retrieval-augmented factual consistency evaluation metric for biomedical plain language summarization. \textit{Proceedings of the ACL BioNLP Workshop}.
+  \item Zha, Y., Yang, Y., Li, R., \& Hu, Z. (2023). AlignScore: Evaluating factual consistency with a unified alignment function. \textit{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics}, 11328--11348.
+  \item Zhang, T., Kishore, V., Wu, F., Weinberger, K. Q., \& Artzi, Y. (2020). BERTScore: Evaluating text generation with BERT. \textit{International Conference on Learning Representations (ICLR)}.
+\end{apabib}
+
+\end{document}
